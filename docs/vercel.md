@@ -25,9 +25,9 @@ deployment would omit it and leave the shell unable to reach `/rpc` and authenti
 ## Required Vercel variable
 
 Set `RAKAZO_API_ORIGIN` in the Vercel project for Preview and Production, for example
-`https://api.example.com`. The root `api/[...path].ts` function forwards `/rpc`, Better Auth,
-voice, messaging webhooks, and health requests to that origin. It only accepts the configured
-origin and an explicit Rakazo path allowlist; it is not an open proxy.
+`https://api.example.com`. The root `api/proxy.ts` function forwards `/rpc`, Better Auth, voice,
+messaging webhooks, and health requests to that origin. It only accepts the configured origin and
+an explicit Rakazo path allowlist; it is not an open proxy.
 
 The same-origin proxy covers the control plane. Interactive `/novnc/*` screen sessions still need
 the persistent web/reverse-proxy host because noVNC upgrades an HTTP connection to WebSocket; do
