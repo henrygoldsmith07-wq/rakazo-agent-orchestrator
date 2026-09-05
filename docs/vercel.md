@@ -14,7 +14,7 @@ The repository root must be the Vercel project root. `vercel.json` supplies the 
 the Vite build command, the root `dist` output directory, SPA fallback, and API rewrites. The build
 stages the web package's `apps/web/dist` output into the repository root and the legacy `apps/api`
 project root, so it also works when a Vercel project was initially configured with that app as its
-Root Directory.
+Root Directory. Small app-root wrappers keep the command resolvable during that transition.
 Importing the repository enables preview deployments for branches and production deployments from
 the configured production branch.
 

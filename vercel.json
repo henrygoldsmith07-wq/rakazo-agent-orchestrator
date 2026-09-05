@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "installCommand": "corepack enable && pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm --filter @rakazo/web build && pnpm --filter rakazo run stage:vercel",
+  "buildCommand": "pnpm --filter @rakazo/web build && node scripts/stage-vercel-web.mjs",
   "outputDirectory": "dist",
   "functions": {
     "api/[...path].ts": {
