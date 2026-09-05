@@ -5,22 +5,26 @@
   "buildCommand": "pnpm --filter @rakazo/web build && node scripts/stage-vercel-web.mjs",
   "outputDirectory": "dist",
   "functions": {
-    "api/[...path].ts": {
+    "api/proxy.ts": {
       "maxDuration": 300
     }
   },
   "rewrites": [
     {
+      "source": "/api/((?!proxy(?:/|$)).*)",
+      "destination": "/api/proxy?__rakazo_path=/api/$1"
+    },
+    {
       "source": "/rpc",
-      "destination": "/api/__proxy/rpc"
+      "destination": "/api/proxy?__rakazo_path=/rpc"
     },
     {
       "source": "/rpc/:path*",
-      "destination": "/api/__proxy/rpc/:path*"
+      "destination": "/api/proxy?__rakazo_path=/rpc/:path*"
     },
     {
       "source": "/health",
-      "destination": "/api/__proxy/health"
+      "destination": "/api/proxy?__rakazo_path=/health"
     },
     {
       "source": "/((?!api(?:/|$)).*)",

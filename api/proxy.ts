@@ -4,9 +4,14 @@
  * Rakazo's API and Graphile worker are intentionally long-lived services. Vercel hosts the
  * static web shell and forwards the authenticated RPC/auth traffic to that service, so browser
  * cookies stay same-origin without turning Vercel into an accidental open proxy.
+ *
+ * Vercel's standalone function router treats files in /api as stable function paths. The
+ * rewrites in vercel.json send every supported nested API path to this stable function and carry
+ * the original path in __rakazo_path.
  */
 
 const PROXY_PREFIX = "/api/__proxy";
+const PROXY_PATH_QUERY = "__rakazo_path";
 const HOP_BY_HOP_HEADERS = [
   "connection",
   "keep-alive",
@@ -25,7 +30,7 @@ export const config = {
 export default {
   async fetch(request: Request): Promise<Response> {
     const incoming = new URL(request.url);
-    const path = stripProxyPrefix(incoming.pathname);
+    const { path, search } = resolveRequestTarget(incoming);
     if (!isAllowedPath(path)) {
       return Response.json({ error: "Not found" }, { status: 404 });
     }
@@ -43,10 +48,7 @@ export default {
 
     let target: URL;
     try {
-      target = new URL(
-        `${origin.pathname.replace(/\/$/, "")}${path}${incoming.search}`,
-        origin.origin,
-      );
+      target = new URL(`${origin.pathname.replace(/\/$/, "")}${path}${search}`, origin.origin);
     } catch {
       return Response.json({ error: "Invalid Rakazo API origin" }, { status: 500 });
     }
@@ -105,6 +107,28 @@ function resolveApiOrigin(): URL | null {
   } catch {
     return null;
   }
+}
+
+function resolveRequestTarget(incoming: URL): { path: string; search: string } {
+  const rewrittenPath = incoming.searchParams.get(PROXY_PATH_QUERY);
+  if (rewrittenPath !== null) {
+    const path = normalizePath(rewrittenPath);
+    const query = new URLSearchParams(incoming.searchParams);
+    query.delete(PROXY_PATH_QUERY);
+    const serialized = query.toString();
+    return { path, search: serialized ? `?${serialized}` : "" };
+  }
+
+  return {
+    path: stripProxyPrefix(incoming.pathname),
+    search: incoming.search,
+  };
+}
+
+function normalizePath(pathname: string): string {
+  const trimmed = pathname.trim();
+  if (!trimmed) return "/";
+  return trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
 }
 
 function stripProxyPrefix(pathname: string): string {
