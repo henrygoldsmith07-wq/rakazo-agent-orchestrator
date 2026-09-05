@@ -220,5 +220,11 @@ export default defineConfig(({ mode }) => {
         "/rpc": { target: api, changeOrigin: true },
       },
     },
+    build: {
+      // The authenticated shell intentionally keeps several large, lazy-loaded product surfaces
+      // in one entry chunk. Keep the warning useful without treating the successful build as an
+      // error in hosted CI.
+      chunkSizeWarningLimit: 1600,
+    },
   };
 });

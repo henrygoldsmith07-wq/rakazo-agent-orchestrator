@@ -8,12 +8,18 @@ previews and production deploys.
 
 ## One-click GitHub import
 
-[Deploy the Rakazo web shell to Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Felie222%2Frakazo&project-name=rakazo)
+[Deploy the Rakazo web shell to Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fhenrygoldsmith07-wq%2Frakazo-agent-orchestrator&project-name=rakazo-agent-orchestrator&root-directory=.)
 
-The repository root is the Vercel project root. `vercel.json` supplies the pnpm install command,
-the Vite build command, the `apps/web/dist` output directory, SPA fallback, and API rewrites.
+The repository root must be the Vercel project root. `vercel.json` supplies the pnpm install command,
+the Vite build command, the root `dist` output directory, SPA fallback, and API rewrites. The build
+stages the web package's `apps/web/dist` output into that root directory so it also works when a
+Vercel project was initially configured with the default `dist` output.
 Importing the repository enables preview deployments for branches and production deployments from
 the configured production branch.
+
+If the Vercel dashboard currently has Root Directory set to `apps/web`, clear that override and
+redeploy from the repository root. The API proxy lives in the root `api/` directory; an app-root
+deployment would omit it and leave the shell unable to reach `/rpc` and authentication.
 
 ## Required Vercel variable
 
