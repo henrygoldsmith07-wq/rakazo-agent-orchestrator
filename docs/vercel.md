@@ -12,8 +12,9 @@ previews and production deploys.
 
 The repository root must be the Vercel project root. `vercel.json` supplies the pnpm install command,
 the Vite build command, the root `dist` output directory, SPA fallback, and API rewrites. The build
-stages the web package's `apps/web/dist` output into that root directory so it also works when a
-Vercel project was initially configured with the default `dist` output.
+stages the web package's `apps/web/dist` output into the repository root and the legacy `apps/api`
+project root, so it also works when a Vercel project was initially configured with that app as its
+Root Directory.
 Importing the repository enables preview deployments for branches and production deployments from
 the configured production branch.
 
