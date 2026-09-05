@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "corepack enable && pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm --filter @rakazo/web build",
+  "outputDirectory": "apps/web/dist",
+  "functions": {
+    "api/[...path].ts": {
+      "maxDuration": 300
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/rpc",
+      "destination": "/api/__proxy/rpc"
+    },
+    {
+      "source": "/rpc/:path*",
+      "destination": "/api/__proxy/rpc/:path*"
+    },
+    {
+      "source": "/health",
+      "destination": "/api/__proxy/health"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

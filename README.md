@@ -81,6 +81,18 @@ Put HTTPS in front of port 5173; [docs/self-host.md](./docs/self-host.md#public-
 covers the Caddy setup and host hardening. In the desktop app choose **Existing instance** and enter
 the `https://` address.
 
+## Deploy the web shell from GitHub to Vercel
+
+Rakazo includes a Vercel project configuration for the web shell. Import the repository from GitHub
+(or use the [one-click Vercel import](./docs/vercel.md#one-click-github-import)); Vercel builds
+`apps/web` from the monorepo root and deploys branch previews automatically. Set
+`RAKAZO_API_ORIGIN` to the HTTPS origin of a persistent Rakazo API/worker deployment. The Vercel
+function keeps `/rpc` and authentication same-origin while forwarding them to that service.
+
+Vercel hosts the UI and proxy only. PostgreSQL, the Graphile worker, routines, artifacts, and bot
+computers remain on the persistent API host; see [the Vercel guide](./docs/vercel.md) for the
+required environment values and architecture.
+
 ## Local development (source checkout)
 
 You need Node.js 22+, pnpm 9, and Docker.
@@ -196,6 +208,8 @@ COMPUTER_E2E_MODEL=<vision-capable-openrouter-model-id> pnpm test:computer
 ```
 
 - [Self-hosting](./docs/self-host.md)
+- [Grok Bot parity map](./docs/grok-parity.md)
+- [Vercel deployment](./docs/vercel.md)
 - [Computer runtime and isolation](./docs/computer-runtime.md)
 - [Desktop releases](./docs/desktop-release.md)
 - [Mobile releases](./docs/mobile-release.md)

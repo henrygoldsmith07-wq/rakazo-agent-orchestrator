@@ -221,6 +221,9 @@ const MessagingSettingsOverlay = lazy(() =>
 const ModelSettingsOverlay = lazy(() =>
   import("./ModelSettingsOverlay").then((module) => ({ default: module.ModelSettingsOverlay })),
 );
+const AgentTreeOverlay = lazy(() =>
+  import("./AgentTreeOverlay").then((module) => ({ default: module.AgentTreeOverlay })),
+);
 const PeerMessagesOverlay = lazy(() =>
   import("./PeerMessagesOverlay").then((module) => ({ default: module.PeerMessagesOverlay })),
 );
@@ -411,6 +414,7 @@ export function ShellPage() {
   const [messagingSurfaceEnabled, setMessagingSurfaceEnabled] = useState(false);
   const [accountSettingsFocusUsage, setAccountSettingsFocusUsage] = useState(false);
   const [modelsOpen, setModelsOpen] = useState(false);
+  const [agentTreeOpen, setAgentTreeOpen] = useState(false);
   const [memorySettingsOpen, setMemorySettingsOpen] = useState(false);
   const [memoryProviderConfig, setMemoryProviderConfig] = useState<
     SpaceMemoryConfig | null | undefined
@@ -2223,6 +2227,13 @@ export function ShellPage() {
     await refreshBots().catch(() => undefined);
   }
 
+  async function runAgentGoal(botId: string, prompt: string) {
+    await rpc.threads.send({ botId, text: prompt });
+    setAgentTreeOpen(false);
+    navigate(`/app/${botId}`);
+    await refreshBots().catch(() => undefined);
+  }
+
   function cancelFocusPrompt() {
     focusPromptAbortRef.current?.abort();
     focusPromptAbortRef.current = null;
@@ -2582,6 +2593,10 @@ export function ShellPage() {
                     onCreateBot={() => {
                       setCreateMenuOpen(false);
                       void createBotQuick();
+                    }}
+                    onOpenAgentTree={() => {
+                      setCreateMenuOpen(false);
+                      setAgentTreeOpen(true);
                     }}
                     onOpenBot={(id) => {
                       setCreateMenuOpen(false);
@@ -3871,6 +3886,19 @@ export function ShellPage() {
               setAccountSettingsOpen(false);
               setAccountSettingsFocusUsage(false);
             }}
+          />
+        ) : null}
+        {agentTreeOpen ? (
+          <AgentTreeOverlay
+            bots={bots}
+            onClose={() => setAgentTreeOpen(false)}
+            onRefresh={() => refreshBots(false, true)}
+            onOpenBot={(id) => {
+              setAgentTreeOpen(false);
+              setMobileSidebarOpen(false);
+              navigate(`/app/${id}`);
+            }}
+            onRunGoal={runAgentGoal}
           />
         ) : null}
         {modelsOpen ? <ModelSettingsOverlay onClose={() => setModelsOpen(false)} /> : null}

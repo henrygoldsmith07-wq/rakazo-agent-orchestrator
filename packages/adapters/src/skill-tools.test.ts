@@ -1,5 +1,6 @@
 import { buildSkillMd, formatSkillsCatalogInstruction } from "@rakazo/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { BUILTIN_AGENT_SKILLS } from "./builtin-skills.js";
 import {
   listAgentSkillRecords,
   skillCreateFromTool,
@@ -91,6 +92,17 @@ describe("skill tools", () => {
 
   beforeEach(() => {
     prisma = makePrisma();
+  });
+
+  it("ships durable goal and plan skills in the shared catalog", () => {
+    expect(BUILTIN_AGENT_SKILLS.map((skill) => skill.name)).toEqual([
+      "Goal planning",
+      "Plan execution",
+    ]);
+    for (const skill of BUILTIN_AGENT_SKILLS) {
+      expect(skill.content).toMatch(/^---\nname:/);
+      expect(skill.content).toContain("## Process");
+    }
   });
 
   it("creates, reads, updates, and deletes user skills", async () => {

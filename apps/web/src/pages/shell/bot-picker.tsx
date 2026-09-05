@@ -9,19 +9,21 @@ import {
   CommandList,
   CommandSeparator,
 } from "@rakazo/ui-web";
-import { Lock, Plus } from "lucide-react";
+import { GitBranch, Lock, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 
 export function BotCreatePicker({
   bots,
   onCreateBot,
   onOpenBot,
+  onOpenAgentTree,
   onCreateGroup,
   onCreateSpace,
 }: {
   bots: Bot[];
   onCreateBot: () => void;
   onOpenBot: (botId: string) => void;
+  onOpenAgentTree: () => void;
   onCreateGroup: () => void;
   onCreateSpace: () => void;
 }) {
@@ -85,6 +87,15 @@ export function BotCreatePicker({
           </CommandGroup>
           <CommandSeparator />
           <CommandGroup>
+            <CommandItem
+              value="agent-tree"
+              data-testid="open-agent-tree"
+              onSelect={() => onOpenAgentTree()}
+              className="gap-2"
+            >
+              <GitBranch size={15} strokeWidth={1.8} aria-hidden="true" />
+              <Trans>Agent tree</Trans>
+            </CommandItem>
             <CommandItem
               value="create-group"
               data-testid="create-new-group"

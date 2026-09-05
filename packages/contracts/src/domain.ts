@@ -184,15 +184,43 @@ export const BOT_TITLE_MAX_LENGTH = 500;
 export const BOT_DESCRIPTION_MAX_LENGTH = 4000;
 export const BOT_INSTRUCTIONS_MAX_LENGTH = 20000;
 
-export const CreateBotInput = z.object({
-  name: z.string().trim().min(1).max(BOT_NAME_MAX_LENGTH),
-  title: z.string().max(BOT_TITLE_MAX_LENGTH).default(""),
-  description: z.string().max(BOT_DESCRIPTION_MAX_LENGTH).default(""),
-  instructions: z.string().max(BOT_INSTRUCTIONS_MAX_LENGTH).default(""),
-  notifyOnFinish: z.boolean().default(true),
-  color: z.string().optional(),
-  computerMode: ComputerModeSchema.default("team"),
-});
+export const CreateBotInput = z
+  .object({
+    name: z.string().trim().min(1).max(BOT_NAME_MAX_LENGTH),
+    title: z.string().max(BOT_TITLE_MAX_LENGTH).default(""),
+    description: z.string().max(BOT_DESCRIPTION_MAX_LENGTH).default(""),
+    instructions: z.string().max(BOT_INSTRUCTIONS_MAX_LENGTH).default(""),
+    notifyOnFinish: z.boolean().default(true),
+    color: z.string().optional(),
+    computerMode: ComputerModeSchema.default("team"),
+    /** Optional parent for durable agent-tree relationships. */
+    parentBotId: Id.nullable().optional(),
+    /** Optional per-bot model override; omitted means the normal default/inherited choice. */
+    modelProvider: z.string().trim().min(1).max(80).nullable().optional(),
+    modelId: z.string().trim().min(1).max(200).nullable().optional(),
+  })
+  .superRefine((value, ctx) => {
+    const providerProvided = value.modelProvider !== undefined;
+    const modelProvided = value.modelId !== undefined;
+    if (!providerProvided && !modelProvided) return;
+    if (providerProvided !== modelProvided) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Model provider and model id must both be set or both cleared",
+        path: ["modelId"],
+      });
+      return;
+    }
+    const bothNull = value.modelProvider === null && value.modelId === null;
+    const bothSet = Boolean(value.modelProvider) && Boolean(value.modelId);
+    if (!bothNull && !bothSet) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Model provider and model id must both be set or both cleared",
+        path: ["modelId"],
+      });
+    }
+  });
 export type CreateBotInput = z.infer<typeof CreateBotInput>;
 
 export function normalizeCreateBotProfile(
