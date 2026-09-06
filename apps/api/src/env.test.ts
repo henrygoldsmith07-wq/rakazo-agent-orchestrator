@@ -79,6 +79,19 @@ describe("loadEnv", () => {
     });
   });
 
+  it("loads optional Google OAuth credentials", () => {
+    expect(
+      loadEnv({
+        ...base,
+        GOOGLE_CLIENT_ID: " google-client-id ",
+        GOOGLE_CLIENT_SECRET: " google-client-secret ",
+      }),
+    ).toMatchObject({
+      googleClientId: "google-client-id",
+      googleClientSecret: "google-client-secret",
+    });
+  });
+
   it("throws when production omits secrets", () => {
     expect(() =>
       loadEnv({

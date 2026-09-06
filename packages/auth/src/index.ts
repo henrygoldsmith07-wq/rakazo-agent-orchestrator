@@ -10,6 +10,8 @@ export interface AuthEnv {
   secret: string;
   baseURL: string;
   webOrigin: string;
+  googleClientId?: string;
+  googleClientSecret?: string;
   signupsEnabled: string | undefined;
   signupAllowlist: string | undefined;
   extraOrigins?: string[];
@@ -36,12 +38,21 @@ export async function resolveSignupPolicy(
 }
 
 export function createAuth(prisma: PrismaClient, env: AuthEnv) {
+  const google =
+    env.googleClientId && env.googleClientSecret
+      ? {
+          clientId: env.googleClientId,
+          clientSecret: env.googleClientSecret,
+        }
+      : undefined;
+
   return betterAuth({
     appName: "Rakazo",
     secret: env.secret,
     baseURL: env.baseURL,
     trustedOrigins: [env.webOrigin, env.baseURL, ...(env.extraOrigins ?? [])],
     database: prismaAdapter(prisma, { provider: "postgresql" }),
+    socialProviders: google ? { google } : undefined,
     emailAndPassword: {
       enabled: true,
       // Signup policy is mutable deployment state, so the request hook below
@@ -121,6 +132,18 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
     databaseHooks: {
       user: {
         create: {
+          // OAuth providers create users through the same internal adapter path as
+          // email sign-up. Enforce the deployment signup policy here as well so a
+          // disabled policy or allowlist cannot be bypassed with Google.
+          before: async (user) => {
+            const policy = await resolveSignupPolicy(prisma, env);
+            if (!policy.enabled) {
+              throw new APIError("BAD_REQUEST", { message: "Registration is closed" });
+            }
+            if (!emailAllowed(user.email, policy.allowlist)) {
+              throw new APIError("BAD_REQUEST", { message: "Email is not allowed to register" });
+            }
+          },
           after: async (user) => {
             await bootstrapUserSpace(prisma, user, env);
           },

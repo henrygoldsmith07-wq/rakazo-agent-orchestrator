@@ -97,15 +97,31 @@ required environment values and architecture.
 
 You need Node.js 22+, pnpm 9, and Docker.
 
+For the shortest setup, run this from the repository root. It creates `.env` with fresh local
+secrets, installs dependencies, starts PostgreSQL, runs migrations, builds the Docker computer
+image, and starts the development services:
+
 ```bash
 git clone https://github.com/elie222/rakazo.git
 cd rakazo
-cp .env.example .env
+pnpm setup
 ```
+
+On Windows, the equivalent wrapper is `powershell -ExecutionPolicy Bypass -File .\setup.ps1`. Add
+`-- --no-start` to prepare everything without starting the dev servers, or
+`-- --allow-public-openai` if you explicitly want to allow public OpenAI-compatible endpoints.
+
+To configure the environment manually instead, copy `.env.example` to `.env` and edit it before
+running the database and development commands below.
 
 Set `BETTER_AUTH_SECRET`, `ENCRYPTION_KEY`, and `SCREEN_PROXY_SECRET` in `.env` to independent
 long random values. Docker sandboxes also need a dedicated `SANDBOX_SUPERVISOR_TOKEN`. You can
 also set `OPENROUTER_API_KEY`, or connect a supported model provider during onboarding.
+
+For optional Google account creation/sign-in, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in
+`.env` and register `${BETTER_AUTH_URL}/api/auth/callback/google` as a Web application redirect URI
+in Google Cloud Console. The web app can be installed from the welcome or sign-in screen on browsers
+that support Progressive Web Apps.
 
 Managed app catalogs are optional. Set `COMPOSIO_API_KEY` for Composio, or the
 `PIPEDREAM_CLIENT_ID`, `PIPEDREAM_CLIENT_SECRET`, and `PIPEDREAM_PROJECT_ID` trio for Pipedream

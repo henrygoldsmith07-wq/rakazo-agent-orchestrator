@@ -1,5 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { useNavigate } from "react-router-dom";
+import { InstallAppButton } from "../components/InstallAppButton";
 import { WindowChrome } from "./WindowChrome";
 
 export function WelcomePage() {
@@ -31,6 +32,7 @@ export function WelcomePage() {
         >
           <Trans>Sign up</Trans>&nbsp;&nbsp;→
         </button>
+        <InstallAppButton className="-mt-7" />
       </div>
     </div>
   );

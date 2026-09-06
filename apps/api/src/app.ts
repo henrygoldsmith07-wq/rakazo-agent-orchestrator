@@ -238,6 +238,8 @@ export async function createApp(
     secret: env.authSecret,
     baseURL: env.authUrl,
     webOrigin: env.webOrigin,
+    googleClientId: env.googleClientId,
+    googleClientSecret: env.googleClientSecret,
     signupsEnabled: env.signupsEnabled,
     signupAllowlist: env.signupAllowlist,
     email,
@@ -373,6 +375,7 @@ export async function createApp(
     c.json({
       passwordReset: Boolean(email),
       resetUrl: email ? new URL("/reset-password", env.webOrigin).href : null,
+      googleAuth: Boolean(env.googleClientId && env.googleClientSecret),
     }),
   );
   if (localEmailEmulator && env.nodeEnv === "development") {

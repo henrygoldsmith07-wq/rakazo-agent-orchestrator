@@ -3,6 +3,7 @@ import { Button, Skeleton } from "@rakazo/ui-web";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { LoadingState } from "./components/ai/primitives";
+import { InstallAppButton } from "./components/InstallAppButton";
 import { authClient } from "./lib/auth";
 import { markAfterPaint, markOnce } from "./lib/performance";
 import {
@@ -41,6 +42,9 @@ export function App() {
   }, [session.isPending]);
 
   if (showSessionUnavailable(gate, nextHolding)) {
+    if (isPublicPath(window.location.pathname)) {
+      return <PublicRoutes />;
+    }
     return <SessionUnavailable refetch={session.refetch} />;
   }
   if (gate === "loading") {
@@ -100,6 +104,31 @@ export function App() {
   );
 }
 
+function isPublicPath(pathname: string) {
+  return ["/", "/sign-in", "/sign-up", "/forgot-password", "/reset-password"].includes(pathname);
+}
+
+/**
+ * Keep the public shell usable while the session endpoint is unavailable. Auth
+ * actions still report the server error, but visitors can read the landing
+ * page, install the PWA, and retry signup without an opaque loading screen.
+ */
+function PublicRoutes() {
+  return (
+    <div className="h-full" data-rakazo-app-state="public-unavailable">
+      <Suspense fallback={<div className="h-full bg-background" />}>
+        <Routes>
+          <Route path="/" element={<WelcomePage />} />
+          <Route path="/sign-in" element={<AuthPage key="in" mode="in" />} />
+          <Route path="/sign-up" element={<AuthPage key="up" mode="up" />} />
+          <Route path="/forgot-password" element={<AuthPage key="forgot" mode="forgot" />} />
+          <Route path="/reset-password" element={<PasswordResetPage />} />
+        </Routes>
+      </Suspense>
+    </div>
+  );
+}
+
 /**
  * A session lookup that never reached the server is not a sign-out, so the app
  * waits and retries here instead of routing to sign-in and stranding a signed-in
@@ -135,6 +164,7 @@ function SessionUnavailable({ refetch }: { refetch: () => Promise<void> }) {
         <p className="mt-3 text-[13.5px] text-muted-foreground/80">
           <Trans>Can&apos;t reach the server.</Trans>
         </p>
+        <InstallAppButton className="mt-4" />
         <div className="mt-4">
           <Button
             variant="secondary"

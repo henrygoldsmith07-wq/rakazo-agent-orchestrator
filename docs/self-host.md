@@ -140,6 +140,10 @@ On a VPS, put TLS in front of `:5173` (or serve the web build behind your proxy)
 BETTER_AUTH_URL=https://app.example.com
 WEB_ORIGIN=https://app.example.com
 API_URL=https://app.example.com
+# Optional Google account creation/sign-in. Register this callback in Google Cloud Console:
+# https://app.example.com/api/auth/callback/google
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
 ```
 
 Cookies and CORS follow those origins. `SIGNUPS_ENABLED` / `SIGNUP_ALLOWLIST` seed the initial deployment settings. After initialization, the deployment owner's Settings values are the effective signup policy.

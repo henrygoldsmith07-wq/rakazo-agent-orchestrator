@@ -3,11 +3,16 @@ import { Button, Input, Label } from "@rakazo/ui-web";
 import { Eye, EyeOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { InstallAppButton } from "../components/InstallAppButton";
 import { authClient } from "../lib/auth";
 import { clearSpaceSelection } from "../lib/rpc";
 
 type AuthMode = "in" | "up" | "forgot";
-type PasswordResetCapabilities = { passwordReset: boolean; resetUrl: string | null };
+type AuthCapabilities = {
+  passwordReset: boolean;
+  resetUrl: string | null;
+  googleAuth: boolean;
+};
 
 const fieldClass = "mt-2 h-12 rounded-xl px-4 text-base md:text-base";
 const submitClass = "mt-3 h-12 w-full rounded-xl text-base";
@@ -21,8 +26,9 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [googlePending, setGooglePending] = useState(false);
   const [sent, setSent] = useState(false);
-  const [reset, setReset] = useState<PasswordResetCapabilities | null>(null);
+  const [capabilities, setCapabilities] = useState<AuthCapabilities | null>(null);
   const passwordFieldId = mode === "in" ? "current-password" : "new-password";
   const title =
     mode === "in" ? (
@@ -36,15 +42,14 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     );
 
   useEffect(() => {
-    if (mode === "up") return;
     let active = true;
     void fetch("/api/auth/capabilities")
       .then(async (response) => {
         if (!response.ok) throw new Error("Could not load authentication capabilities");
-        return (await response.json()) as PasswordResetCapabilities;
+        return (await response.json()) as AuthCapabilities;
       })
       .then((capabilities) => {
-        if (active) setReset(capabilities);
+        if (active) setCapabilities(capabilities);
       })
       .catch(() => undefined);
     return () => {
@@ -52,19 +57,40 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     };
   }, [mode]);
 
+  async function continueWithGoogle() {
+    setGooglePending(true);
+    setError(null);
+    clearSpaceSelection();
+    try {
+      const result = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/app",
+        newUserCallbackURL: "/onboarding",
+        errorCallbackURL: mode === "up" ? "/sign-up" : "/sign-in",
+      });
+      if (result.error) {
+        setError(result.error.message ?? t`Could not continue with Google`);
+      }
+    } catch {
+      setError(t`Could not reach the server`);
+    } finally {
+      setGooglePending(false);
+    }
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setPending(true);
     setError(null);
     try {
       if (mode === "forgot") {
-        if (!reset?.passwordReset || !reset.resetUrl) {
+        if (!capabilities?.passwordReset || !capabilities.resetUrl) {
           setError(t`Password recovery is not configured for this server`);
           return;
         }
         const result = await authClient.requestPasswordReset({
           email: email.trim(),
-          redirectTo: reset.resetUrl,
+          redirectTo: capabilities.resetUrl,
         });
         if (result.error) {
           setError(result.error.message ?? t`Could not send reset email`);
@@ -104,6 +130,28 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         </div>
       ) : (
         <>
+          {mode !== "forgot" && capabilities?.googleAuth ? (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                disabled={pending || googlePending}
+                onClick={() => void continueWithGoogle()}
+                className="h-12 w-full rounded-xl text-base"
+              >
+                <GoogleMark />
+                {googlePending ? <Trans>Connecting…</Trans> : <Trans>Continue with Google</Trans>}
+              </Button>
+              <div className="my-6 flex w-full items-center gap-3 text-sm text-muted-foreground">
+                <span aria-hidden="true" className="h-px flex-1 bg-border" />
+                <span>
+                  <Trans>or continue with email</Trans>
+                </span>
+                <span aria-hidden="true" className="h-px flex-1 bg-border" />
+              </div>
+            </>
+          ) : null}
           {mode === "up" ? (
             <div className="mb-4 w-full">
               <Label htmlFor="name" className="text-muted-foreground">
@@ -166,7 +214,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                   {showPassword ? <EyeOff /> : <Eye />}
                 </Button>
               </div>
-              {mode === "in" && reset?.passwordReset ? (
+              {mode === "in" && capabilities?.passwordReset ? (
                 <div className="mt-2 text-right text-sm">
                   <Link to="/forgot-password" className="font-medium text-foreground">
                     <Trans>Forgot password?</Trans>
@@ -215,6 +263,17 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         </>
       )}
     </AuthFrame>
+  );
+}
+
+function GoogleMark() {
+  return (
+    <span
+      aria-hidden="true"
+      className="grid size-5 place-items-center rounded-full border border-border text-xs font-semibold"
+    >
+      G
+    </span>
   );
 }
 
@@ -317,6 +376,7 @@ function AuthFrame({
           <span className="h-5 w-[9px] rounded-full bg-primary" />
           <span className="h-5 w-[9px] rounded-full bg-primary" />
         </div>
+        <InstallAppButton className="mt-4" />
         <h1 aria-live="polite" className="mb-9 mt-7 text-4xl font-medium tracking-tight">
           {title}
         </h1>
