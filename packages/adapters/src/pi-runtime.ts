@@ -28,6 +28,7 @@ import {
   registerOpenAiCompatibleCatalog,
   registerOpenAiCompatibleRuntime,
 } from "./pi-openai-compatible-provider.js";
+import { buildSubagentBriefing } from "./subagent-briefing.js";
 import { textContentArg } from "./tool-text.js";
 
 const running = new Map<string, AbortController>();
@@ -40,6 +41,18 @@ function catalogModels(): Models {
   return catalogModelsCache;
 }
 const MAX_PARALLEL_SUBAGENTS = 4;
+/** Result text handed back to the coordinator. Long results are annotated, not silently elided. */
+const MAX_SUBAGENT_RESULT_CHARS = 12_000;
+/**
+ * A subagent gets its own slice of the turn's tool-call fuse and never draws
+ * from the parent's remaining budget. Without this reserve a runaway delegate
+ * starves the coordinator, which then cannot verify or summarise what it just
+ * delegated. `limit <= 0` means unlimited, which stays unlimited per agent.
+ */
+const SUBAGENT_BUDGET_DIVISOR = 4;
+const MIN_SUBAGENT_TOOL_CALLS = 4;
+const SUBAGENT_BUDGET_EXCEEDED_MESSAGE =
+  "This helper stopped after reaching its own tool-call limit. Its result below may be incomplete.";
 // Reasoning-capable models must not start at "off": for OpenRouter, pi-ai maps
 // that to reasoning.effort "none", which 400s on endpoints that mandate
 // reasoning (e.g. google/gemini-3.7-flash). Keep a real level when model.reasoning
@@ -719,7 +732,24 @@ function toAgentTool(tool: ConnectorTool, host: ToolHost, exposedName: string): 
 }
 
 async function executeSubagent(host: ToolHost, executionId: string, args: Record<string, unknown>) {
-  if (host.depth > 0) return "Subagents cannot nest further.";
+  if (host.depth > 0) {
+    // Report the refusal through the same failed-chip path as any other dead
+    // end. Returning a bare string made a rejected delegation look successful
+    // to the coordinator, which then summarised it as a result.
+    const refusal = "Subagents cannot nest further.";
+    host.queue.push({
+      type: "subagent",
+      agentId: executionId,
+      name:
+        String(args.name ?? "helper")
+          .trim()
+          .slice(0, 80) || "helper",
+      task: String(args.task ?? "").trim(),
+      status: "failed",
+      result: refusal,
+    });
+    return `${SUBAGENT_FAILED_PREFIX}${refusal}`;
+  }
   await host.subagentGate.acquire();
   const agentId = executionId;
   const name =
@@ -740,7 +770,18 @@ async function executeSubagent(host: ToolHost, executionId: string, args: Record
   const childDefs = (host.request.tools.length ? host.request.tools : builtinAgentTools).filter(
     (tool) => !DELEGATION_TOOL_NAMES.has(tool.name),
   );
-  const nestedHost: ToolHost = { ...host, depth: 1 };
+  // A nested host gets its own budget object. It deliberately shares the queue,
+  // signal, models and nestedAgents set with the parent so aborts and activity
+  // still propagate, but tool calls no longer debit the parent's fuse.
+  const nestedHost: ToolHost = {
+    ...host,
+    depth: 1,
+    toolCallBudget: subagentToolCallBudget(host.toolCallBudget.limit),
+  };
+  const briefing = buildSubagentBriefing({
+    instructions: host.request.instructions,
+    history: host.request.history,
+  });
   const nested = new Agent({
     streamFn: (m, ctx, options) =>
       host.models.streamSimple(m, ctx, reliableStreamOptions(m, options)),
@@ -751,6 +792,7 @@ async function executeSubagent(host: ToolHost, executionId: string, args: Record
         `You are a Rakazo subagent named "${name}".`,
         "You run inside the parent bot's turn — you are not a separate bot chat.",
         "Complete the task and return a concise result. Do not spawn bots or further subagents.",
+        "You share one sandbox with the bot that delegated to you: files you write and commands you run are visible to it.",
         extra,
       ]
         .filter(Boolean)
@@ -758,16 +800,21 @@ async function executeSubagent(host: ToolHost, executionId: string, args: Record
       model: host.model,
       thinkingLevel: thinkingLevelFor(host.model, host.request.model.thinkingLevel),
       tools: toAgentTools(childDefs, nestedHost),
-      messages: [],
+      messages: subagentSeedMessages(briefing),
     },
   });
+  // The nested host inherits the parent's abortTurn, which stops the whole turn.
+  // A subagent that runs out of its own budget must stop only itself, leaving the
+  // coordinator free to verify the partial result and answer the user.
+  nestedHost.abortTurn = () => nested.abort();
   host.nestedAgents.add(nested);
 
   let streamed = "";
   let lastPush = 0;
   nested.subscribe((event) => {
     if (event.type === "tool_execution_start") {
-      if (!consumeToolCall(host)) return;
+      // Bills the subagent's own fuse, never the parent's.
+      if (!consumeToolCall(nestedHost)) return;
       const toolName = "toolName" in event && event.toolName ? String(event.toolName) : "a tool";
       host.queue.push({
         type: "subagent",
@@ -828,23 +875,21 @@ async function executeSubagent(host: ToolHost, executionId: string, args: Record
     await nested.prompt(task || "Complete the delegated task.");
     await nested.waitForIdle();
     host.signal.removeEventListener("abort", onAbort);
-    // Shared-budget abort leaves errorMessage on the nested agent; surface it as a
-    // completed stop rather than a failed subagent chip.
-    const budgetExceeded = host.toolCallBudget.exceeded;
+    // The subagent's own fuse tripping aborts only this nested agent, so it is a
+    // genuine partial result rather than a parent turn that got cut off.
+    const budgetExceeded = nestedHost.toolCallBudget.exceeded;
     const error = nested.state.errorMessage;
     if (error && !budgetExceeded) {
       const message = sanitizeError(error);
       host.queue.push({ type: "subagent", agentId, name, task, status: "failed", result: message });
-      return `Subagent failed: ${message}`;
+      return `${SUBAGENT_FAILED_PREFIX}${message}`;
     }
-    const budgetMessage = budgetExceeded
-      ? toolCallBudgetExceededMessage(host.toolCallBudget.limit)
-      : undefined;
+    const budgetMessage = budgetExceeded ? SUBAGENT_BUDGET_EXCEEDED_MESSAGE : undefined;
     const result =
       budgetMessage && streamed.trim()
         ? `${streamed.trim()}\n\n${budgetMessage}`
         : budgetMessage || streamed || assistantText(nested.state.messages.at(-1)) || "done.";
-    const clipped = result.length > 12_000 ? `${result.slice(0, 12_000)}…` : result;
+    const clipped = annotateTruncation(result, MAX_SUBAGENT_RESULT_CHARS);
     host.queue.push({
       type: "subagent",
       agentId,
@@ -857,11 +902,43 @@ async function executeSubagent(host: ToolHost, executionId: string, args: Record
   } catch (error) {
     const message = sanitizeError(error instanceof Error ? error.message : String(error));
     host.queue.push({ type: "subagent", agentId, name, task, status: "failed", result: message });
-    return `Subagent failed: ${message}`;
+    return `${SUBAGENT_FAILED_PREFIX}${message}`;
   } finally {
     host.nestedAgents.delete(nested);
     host.subagentGate.release();
   }
+}
+
+const SUBAGENT_FAILED_PREFIX = "Subagent failed: ";
+
+/**
+ * Seed the nested conversation with the briefing so the delegate starts with the
+ * user's original request instead of only the coordinator's paraphrase. Kept as a
+ * user turn, matching how the parent's own history is normalised into the run.
+ */
+function subagentSeedMessages(briefing: string): AgentMessage[] {
+  if (!briefing) return [];
+  return [{ role: "user", content: briefing, timestamp: Date.now() }];
+}
+
+/**
+ * Clip an over-long result but say how much was dropped. A bare ellipsis let the
+ * coordinator treat a partial answer as complete and summarise it as the finding.
+ */
+function annotateTruncation(value: string, limit: number): string {
+  if (value.length <= limit) return value;
+  const dropped = value.length - limit;
+  return `${value.slice(0, limit)}\n\n[truncated: showing ${limit} of ${value.length} characters; ${dropped} more were omitted. Re-ask for the specific detail you need, or have the helper write the full output to a file.]`;
+}
+
+/** Subagent budget is a private slice of the parent's fuse; unlimited stays unlimited. */
+function subagentToolCallBudget(parentLimit: number) {
+  if (parentLimit <= 0) return { count: 0, exceeded: false, limit: 0 };
+  return {
+    count: 0,
+    exceeded: false,
+    limit: Math.max(MIN_SUBAGENT_TOOL_CALLS, Math.floor(parentLimit / SUBAGENT_BUDGET_DIVISOR)),
+  };
 }
 
 function parametersFor(tool: ConnectorTool) {

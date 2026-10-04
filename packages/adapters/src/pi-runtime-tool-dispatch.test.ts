@@ -669,7 +669,7 @@ describe("Pi connector tool dispatch", () => {
     });
   });
 
-  it("shares an optional tool-call fuse with subagents and still emits a final message", async () => {
+  it("gives a subagent its own tool-call budget and leaves the parent fuse intact", async () => {
     process.env.MAX_TOOL_CALLS_PER_TURN = "80";
     fakeAgentState.mode = "subagent-limit";
     const executeTool = vi.fn(async () => ({ ok: true }));
@@ -706,20 +706,16 @@ describe("Pi connector tool dispatch", () => {
       events.push(event);
     }
 
-    expect(executeTool).toHaveBeenCalledTimes(79);
-    expect(fakeAgentState.abortCount).toBeGreaterThanOrEqual(2);
-    expect(events).toContainEqual({
-      type: "progress",
-      text: "Stopped: more than 80 tool calls in one turn.",
-    });
-    expect(events).toContainEqual({
-      type: "text",
-      text: "I stopped after reaching the limit of 80 tool calls in this turn. Send another message to continue.",
-    });
-    expect(events).toContainEqual({
-      type: "done",
-      text: "I stopped after reaching the limit of 80 tool calls in this turn. Send another message to continue.",
-    });
+    // The subagent burns its own 20-call slice (80 / 4) and no more. The parent's
+    // 80-call fuse must never trip, otherwise the coordinator is cut off mid-turn
+    // by a delegate it spawned.
+    expect(executeTool).toHaveBeenCalledTimes(20);
+    expect(events).not.toContainEqual(
+      expect.objectContaining({
+        type: "progress",
+        text: expect.stringContaining("more than 80 tool calls"),
+      }),
+    );
     const subagentEvents = events.filter(
       (event): event is { type: "subagent"; status: string; result?: string } =>
         typeof event === "object" &&
@@ -727,15 +723,17 @@ describe("Pi connector tool dispatch", () => {
         "type" in event &&
         (event as { type?: string }).type === "subagent",
     );
+    // The delegate stopped on its own budget, so it is reported as a partial
+    // completion with an explicit note — never as a silent success.
     expect(subagentEvents.some((event) => event.status === "failed")).toBe(false);
     expect(subagentEvents).toContainEqual(
       expect.objectContaining({
         type: "subagent",
         status: "completed",
-        result:
-          "I stopped after reaching the limit of 80 tool calls in this turn. Send another message to continue.",
+        result: expect.stringContaining("its own tool-call limit"),
       }),
     );
+    expect(events.at(-1)).toEqual(expect.objectContaining({ type: "done" }));
   });
 
   it("treats unset, empty, and non-positive MAX_TOOL_CALLS_PER_TURN as unlimited", () => {
