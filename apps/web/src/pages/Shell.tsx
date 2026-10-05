@@ -120,6 +120,7 @@ import {
   ComputersUnavailableHint,
   computersAreUnavailable,
 } from "../components/ComputersUnavailableHint";
+import { ErrorBoundary } from "../components/ErrorBoundary";
 import { MessageHoverMetadata } from "../components/MessageHoverMetadata";
 import { SkillDraftCard } from "../components/teach/SkillDraftCard";
 import { TeachCaptureOverlay } from "../components/teach/TeachCaptureOverlay";
@@ -482,6 +483,9 @@ export function ShellPage() {
   const [booting, setBooting] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [initialBotsLoaded, setInitialBotsLoaded] = useState(false);
+  // Tracks a failed initial thread load so the transcript can offer a retry
+  // instead of rendering the same blank region an empty thread produces.
+  const [threadLoadError, setThreadLoadError] = useState(false);
   const [bootstrapMe, setBootstrapMe] = useState<Me | null>();
   const [routineDraft, setRoutineDraft] = useState<RoutineDraftState>(emptyRoutineDraft());
   const [routineWebhookSecret, setRoutineWebhookSecret] = useState<string | null>(null);
@@ -552,13 +556,19 @@ export function ShellPage() {
   const activeTaughtSkills = taughtSkillsBotId === active?.id ? taughtSkills : [];
   const recordingSkill = activeTaughtSkills.find((skill) => skill.status === "recording") ?? null;
   const routeBotId = useRef<string | undefined>(botId);
-  routeBotId.current = botId;
   const routeGroupId = useRef<string | undefined>(groupId);
-  routeGroupId.current = groupId;
   const activeBotId = useRef<string | undefined>(inGroup ? undefined : active?.id);
-  activeBotId.current = inGroup ? undefined : active?.id;
   const activeGroupId = useRef<string | undefined>(groupId);
-  activeGroupId.current = groupId;
+  // Publish the routing ids to the async SSE callbacks after commit. Assigning
+  // these during render let a discarded StrictMode/concurrent render leave the
+  // refs holding a route that was never committed, which silently dropped or
+  // misrouted events after a thread switch.
+  useLayoutEffect(() => {
+    routeBotId.current = botId;
+    routeGroupId.current = groupId;
+    activeBotId.current = inGroup ? undefined : active?.id;
+    activeGroupId.current = groupId;
+  }, [botId, groupId, inGroup, active?.id]);
   const screenRequest = useRef(0);
   const contextBot =
     botMenu?.kind === "bot" ? bots.find((bot) => bot.id === botMenu.id) : undefined;
@@ -787,7 +797,16 @@ export function ShellPage() {
     const request = ++threadRefreshEpoch.current;
     // Apply threads.get as soon as it returns so stop/takeover status is not held behind
     // routines/skills/screen fetches (progress can advance the cursor meanwhile).
-    const snap = await rpc.threads.get({ botId: id }, signal ? { signal } : undefined);
+    let snap: Awaited<ReturnType<typeof rpc.threads.get>>;
+    try {
+      snap = await rpc.threads.get({ botId: id }, signal ? { signal } : undefined);
+    } catch (error) {
+      // An abort is a navigation, not a failure; anything else means the thread
+      // genuinely did not load and the UI should offer a retry.
+      if (!signal?.aborted) setThreadLoadError(true);
+      throw error;
+    }
+    setThreadLoadError(false);
     markOnce("rk:renderer:thread-response");
     if (
       activeBotId.current !== id ||
@@ -3206,6 +3225,12 @@ export function ShellPage() {
           voiceReady={Boolean(voiceStatus?.ready)}
           speakingMessageId={speakingMessageId}
           onSpeak={speakMessage}
+          loading={!shellReady && transcriptMessages.length === 0}
+          loadError={threadLoadError && transcriptMessages.length === 0}
+          onRetry={() => {
+            setThreadLoadError(false);
+            void refreshActiveThread();
+          }}
         />
         {recordingSkill ? (
           <div className="px-6 pb-2 text-center text-[13px] text-destructive">
@@ -4131,6 +4156,9 @@ const Transcript = memo(function Transcript({
   voiceReady,
   speakingMessageId,
   onSpeak,
+  loading,
+  loadError,
+  onRetry,
 }: {
   scrollRef: RefObject<HTMLDivElement | null>;
   artifactTarget: ArtifactTarget;
@@ -4155,6 +4183,9 @@ const Transcript = memo(function Transcript({
   voiceReady: boolean;
   speakingMessageId: string | null;
   onSpeak: (message: ThreadMessage) => void;
+  loading: boolean;
+  loadError: boolean;
+  onRetry: () => void;
 }) {
   const { t } = useLingui();
   const [atEnd, setAtEnd] = useState(true);
@@ -4242,6 +4273,12 @@ const Transcript = memo(function Transcript({
       <div
         ref={scrollRef}
         data-testid="transcript"
+        // Announce streamed replies and new turns: without log semantics a
+        // screen reader gets no notification that the bot said anything.
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions"
+        aria-label={t`Conversation`}
         onPointerDown={(event) => {
           lastScrollTop.current = event.currentTarget.scrollTop;
           autoScrolling.current = false;
@@ -4279,6 +4316,28 @@ const Transcript = memo(function Transcript({
         }}
         className="rk-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-5 md:px-7 md:py-6"
       >
+        {/* A loading thread and an empty thread used to render identically, so a
+            failed load looked like a conversation that simply had nothing in it. */}
+        {loadError ? (
+          <div className="grid flex-1 place-items-center" role="alert">
+            <div className="flex flex-col items-center text-center">
+              <p className="text-[13.5px] text-muted-foreground/80">
+                <Trans>This conversation didn&apos;t load.</Trans>
+              </p>
+              <button
+                type="button"
+                onClick={onRetry}
+                className="mt-3 rounded-full border border-border bg-muted px-3.5 py-1.5 text-[13px] text-foreground/80 hover:bg-border"
+              >
+                <Trans>Try again</Trans>
+              </button>
+            </div>
+          </div>
+        ) : loading ? (
+          <div className="grid flex-1 place-items-center text-[13px] text-muted-foreground/80">
+            <Trans>Loading conversation…</Trans>
+          </div>
+        ) : null}
         {olderCursor != null ? (
           <button
             type="button"
@@ -4301,34 +4360,38 @@ const Transcript = memo(function Transcript({
               {peerReceipt ? null : (
                 <MessageHoverActions message={message} onReply={onReply} onReact={onReact} />
               )}
-              <MessageView
-                artifactTarget={artifactTarget}
-                message={message}
-                canAnswer={message.id === answerableAskMessageId}
-                onOpenBot={onOpenBot}
-                onOpenPeerMessages={onOpenPeerMessages}
-                onAnswer={onAnswer}
-                speakerName={
-                  peerReceipt
-                    ? undefined
-                    : message.role === "bot"
-                      ? memberName?.(message.botId)
-                      : undefined
-                }
-                memberName={memberName}
-                peerBot={peerBot}
-                replyPreview={
-                  message.replyToMessageId ? messageById.get(message.replyToMessageId) : undefined
-                }
-                replyToMessageId={message.replyToMessageId}
-                onJumpToMessage={onJumpToMessage}
-                onRefresh={onRefresh}
-                onBotChanged={onBotChanged}
-                onAddRoutine={onAddRoutine}
-                voiceReady={voiceReady}
-                speaking={speakingMessageId === message.id}
-                onSpeak={() => onSpeak(message)}
-              />
+              {/* One unrenderable message must not take down the transcript:
+                  the boundary renders no DOM wrapper, so layout is unchanged. */}
+              <ErrorBoundary>
+                <MessageView
+                  artifactTarget={artifactTarget}
+                  message={message}
+                  canAnswer={message.id === answerableAskMessageId}
+                  onOpenBot={onOpenBot}
+                  onOpenPeerMessages={onOpenPeerMessages}
+                  onAnswer={onAnswer}
+                  speakerName={
+                    peerReceipt
+                      ? undefined
+                      : message.role === "bot"
+                        ? memberName?.(message.botId)
+                        : undefined
+                  }
+                  memberName={memberName}
+                  peerBot={peerBot}
+                  replyPreview={
+                    message.replyToMessageId ? messageById.get(message.replyToMessageId) : undefined
+                  }
+                  replyToMessageId={message.replyToMessageId}
+                  onJumpToMessage={onJumpToMessage}
+                  onRefresh={onRefresh}
+                  onBotChanged={onBotChanged}
+                  onAddRoutine={onAddRoutine}
+                  voiceReady={voiceReady}
+                  speaking={speakingMessageId === message.id}
+                  onSpeak={() => onSpeak(message)}
+                />
+              </ErrorBoundary>
               {!peerReceipt && message.thumbsUp ? (
                 <button
                   type="button"
