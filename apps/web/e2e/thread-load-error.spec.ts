@@ -23,6 +23,10 @@ test("a thread that fails to load offers a retry instead of a blank transcript",
   );
   await page.reload();
 
+  // Prove the thread surface actually mounted before asserting the error, so a
+  // failure here distinguishes "no shell" from "shell without an error state".
+  await expect(page.getByTestId("transcript")).toBeVisible({ timeout: 30_000 });
+
   const error = page.getByTestId("thread-load-error");
   await expect(error).toBeVisible({ timeout: 60_000 });
   await expect(error.getByRole("button", { name: "Try again" })).toBeVisible();
