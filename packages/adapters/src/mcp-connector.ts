@@ -20,7 +20,7 @@ import {
 } from "./lazy-tool-catalog.js";
 import type { McpOAuthBroker, OAuthMaterial } from "./mcp-oauth.js";
 import { McpSession } from "./mcp-transport.js";
-import type { RemoteTransportDependencies } from "./remote-mcp.js";
+import { limitRemoteMcpPayload, type RemoteTransportDependencies } from "./remote-mcp.js";
 import type { EncryptedSecretStore } from "./secrets.js";
 
 type SessionEntry = { session: McpSession; revision: number };
@@ -201,7 +201,7 @@ export class McpConnector implements ConnectorProvider {
         call.args,
         { signal: context.signal },
       );
-      yield { type: "result", data: result };
+      yield { type: "result", data: limitRemoteMcpPayload(result) };
     } catch (error) {
       // A thrown call means the transport or auth broke; drop the session so the next call reconnects.
       await this.evict(this.sessionKey(assignment.server, context));

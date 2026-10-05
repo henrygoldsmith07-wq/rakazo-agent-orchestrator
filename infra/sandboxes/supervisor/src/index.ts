@@ -222,6 +222,9 @@ app.get("/computers/:id", async (c) => {
   }
 });
 
+/** Env names the exec route hardens; a caller-supplied value for these is dropped. */
+const RESERVED_EXEC_ENV = new Set(["HOME", "PATH", "DISPLAY", "XAUTHORITY", "LD_PRELOAD"]);
+
 app.post("/computers/:id/exec", async (c) => {
   const id = c.req.param("id");
   const body = z
@@ -241,18 +244,28 @@ app.post("/computers/:id/exec", async (c) => {
     const screenId = c.req.header("x-rakazo-screen-id") || c.req.header("x-rakazo-bot-id") || id;
     const screenIndex = computerScreens.get(id)?.get(screenId)?.index ?? 0;
     const layout = screenPorts(screenIndex);
+    // Confine cwd to the bot workspace. The /files routes already normalize; the
+    // exec route must not be the one path that accepts an arbitrary directory.
+    // normalizeWorkspaceRelative rejects "..", so an escaping cwd throws.
+    const workingDir = workspaceTarget(
+      normalizeWorkspaceRelative(body.cwd ? path.posix.relative("/home/rakazo", body.cwd) : ""),
+    );
     const result = await runContainerCommand(
       container,
       body.argv.length ? body.argv : ["/bin/echo", "ready"],
       {
-        workingDir: body.cwd ?? "/home/rakazo",
+        workingDir,
+        // Hardened defaults come last so a caller-supplied value can never
+        // override them; reserved names are dropped as a second line of defense.
         env: [
+          ...Object.entries(body.env ?? {})
+            .filter(([k]) => !RESERVED_EXEC_ENV.has(k))
+            .map(([k, v]) => `${k}=${v}`),
           `DISPLAY=${layout.display}`,
           "HOME=/home/rakazo",
           "PATH=/home/rakazo/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
           "NPM_CONFIG_PREFIX=/home/rakazo/.local",
           "PIP_USER=1",
-          ...Object.entries(body.env ?? {}).map(([k, v]) => `${k}=${v}`),
         ],
         timeoutMs: boundedSandboxCommandTimeoutMs(body.timeoutMs),
       },

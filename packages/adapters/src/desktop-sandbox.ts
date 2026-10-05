@@ -45,6 +45,7 @@ import {
   type Win32FileHandle,
   win32NtRelativeAvailable,
 } from "./desktop-sandbox-win32-path.js";
+import { hostCommandEnv } from "./host-command-env.js";
 
 const O_NOFOLLOW = constants.O_NOFOLLOW ?? 0;
 
@@ -695,7 +696,10 @@ function runCommand(
   return new Promise((resolve) => {
     const child = spawn(argv[0]!, argv.slice(1), {
       cwd,
-      env: process.env,
+      // A host command must not inherit the API server's environment: that env
+      // carries ENCRYPTION_KEY, auth/supervisor secrets, and integration keys.
+      // Use the minimal allowlist so a prompt-injected command cannot read them.
+      env: hostCommandEnv(),
       detached: process.platform !== "win32",
     });
     let stdout = "";
