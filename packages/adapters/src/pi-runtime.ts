@@ -30,6 +30,7 @@ import {
 } from "./pi-openai-compatible-provider.js";
 import { buildSubagentBriefing } from "./subagent-briefing.js";
 import { textContentArg } from "./tool-text.js";
+import { envelopeUntrustedToolOutput } from "./untrusted-tool-output.js";
 
 const running = new Map<string, AbortController>();
 // Built on first use, not at module load: entry points call loadRootEnv() after
@@ -718,8 +719,22 @@ function toAgentTool(tool: ConnectorTool, host: ToolHost, exposedName: string): 
           if (isToolPauseResult(result)) host.pausePending = true;
           return result;
         }
+        // Routed tools are connector/MCP calls, so their output is third-party
+        // data the model must treat as untrusted. Builtin tool output is trusted
+        // and keeps its plain rendering.
         return {
-          content: [{ type: "text", text: summarizeToolResult(result) }],
+          content: [
+            {
+              type: "text",
+              text: tool.route
+                ? envelopeUntrustedToolOutput({
+                    source: tool.route.connectorId,
+                    toolName: tool.name,
+                    result,
+                  })
+                : summarizeToolResult(result),
+            },
+          ],
           details: result,
         };
       }
