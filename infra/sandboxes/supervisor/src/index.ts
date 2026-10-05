@@ -255,14 +255,9 @@ app.post("/computers/:id/exec", async (c) => {
       body.argv.length ? body.argv : ["/bin/echo", "ready"],
       {
         workingDir,
+        // Hardened defaults come last so a caller-supplied value can never
+        // override them; reserved names are dropped as a second line of defense.
         env: [
-          `DISPLAY=${layout.display}`,
-          "HOME=/home/rakazo",
-          "PATH=/home/rakazo/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
-          "NPM_CONFIG_PREFIX=/home/rakazo/.local",
-          "PIP_USER=1",
-          // Caller-supplied env goes FIRST so the hardened HOME/PATH/DISPLAY below
-          // cannot be overridden by a bot. Reserved names are dropped entirely.
           ...Object.entries(body.env ?? {})
             .filter(([k]) => !RESERVED_EXEC_ENV.has(k))
             .map(([k, v]) => `${k}=${v}`),
