@@ -16,8 +16,11 @@ test("a thread that fails to load offers a retry instead of a blank transcript",
   ).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId("shell-root")).toHaveAttribute("data-ready", "true");
 
-  // Block the whole thread surface: without get, head, or subscribe there is no
-  // path left for the thread to populate itself.
+  // Block every path that can populate a thread. rpc.bootstrap primes the first
+  // snapshot, so blocking threads alone still leaves a loaded conversation.
+  await page.route("**/rpc/bootstrap", (route) =>
+    route.fulfill({ status: 503, contentType: "application/json", body: "" }),
+  );
   await page.route("**/rpc/threads/**", (route) =>
     route.fulfill({ status: 503, contentType: "application/json", body: "" }),
   );
