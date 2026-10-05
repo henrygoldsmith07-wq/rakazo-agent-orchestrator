@@ -7,35 +7,41 @@ test("a thread that fails to load offers a retry instead of a blank transcript",
   await signup(page, `thread-load-${Date.now()}@rakazo.test`, "password12", "Thread Load");
   await completeOnboarding(page);
 
-  // Give the thread real content first, so the recovery path has something to show.
+  // Give the thread real content first, so recovery has something to show and
+  // the loaded state is proven before the backend starts failing.
   await page.getByPlaceholder(/^Message /).fill("hello there");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(
     page.getByTestId("transcript").getByText("hello there", { exact: true }),
   ).toBeVisible({ timeout: 30_000 });
-
-  await page.route("**/rpc/threads/get", (route) =>
-    route.fulfill({ status: 500, contentType: "application/json", body: "" }),
-  );
-  await page.reload();
   await expect(page.getByTestId("shell-root")).toHaveAttribute("data-ready", "true");
 
-  const alert = page.getByRole("alert").filter({ hasText: "didn't load" });
-  await expect(alert).toBeVisible({ timeout: 30_000 });
+  // Block the whole thread surface: without get, head, or subscribe there is no
+  // path left for the thread to populate itself.
+  await page.route("**/rpc/threads/**", (route) =>
+    route.fulfill({ status: 503, contentType: "application/json", body: "" }),
+  );
+  await page.reload();
+
+  const error = page.getByTestId("thread-load-error");
+  await expect(error).toBeVisible({ timeout: 60_000 });
+  await expect(error.getByRole("button", { name: "Try again" })).toBeVisible();
   await captureScreenshot(page, testInfo, "thread-load-error-with-retry");
 
-  // Retrying while the backend is still failing keeps the affordance visible
-  // rather than silently reverting to a blank transcript.
-  await alert.getByRole("button", { name: "Try again" }).click();
-  await expect(alert).toBeVisible();
+  // Retrying while the backend is still failing keeps the affordance up instead
+  // of silently reverting to a blank transcript.
+  await error.getByRole("button", { name: "Try again" }).click();
+  await expect(error).toBeVisible();
 
-  // Once it recovers, the retry loads the real thread and the alert clears.
-  await page.unroute("**/rpc/threads/get");
+  // Once it recovers, the retry loads the real thread and the error clears.
+  await page.unroute("**/rpc/threads/**");
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(
     page.getByTestId("transcript").getByText("hello there", { exact: true }),
-  ).toBeVisible();
-  await expect(alert).toHaveCount(0);
+  ).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page.getByTestId("thread-load-error")).toHaveCount(0);
   await captureScreenshot(page, testInfo, "thread-load-error-recovered");
 });
 

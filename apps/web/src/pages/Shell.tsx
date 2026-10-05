@@ -4319,7 +4319,11 @@ const Transcript = memo(function Transcript({
         {/* A loading thread and an empty thread used to render identically, so a
             failed load looked like a conversation that simply had nothing in it. */}
         {loadError ? (
-          <div className="grid flex-1 place-items-center" role="alert">
+          <div
+            className="grid flex-1 place-items-center"
+            role="alert"
+            data-testid="thread-load-error"
+          >
             <div className="flex flex-col items-center text-center">
               <p className="text-[13.5px] text-muted-foreground/80">
                 <Trans>This conversation didn&apos;t load.</Trans>
@@ -4334,7 +4338,10 @@ const Transcript = memo(function Transcript({
             </div>
           </div>
         ) : loading ? (
-          <div className="grid flex-1 place-items-center text-[13px] text-muted-foreground/80">
+          <div
+            className="grid flex-1 place-items-center text-[13px] text-muted-foreground/80"
+            data-testid="thread-loading"
+          >
             <Trans>Loading conversation…</Trans>
           </div>
         ) : null}
