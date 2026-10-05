@@ -39,6 +39,22 @@ describe("toolRequiresApproval", () => {
     }
   });
 
+  it("gates host command tools only when the run is not isolated", () => {
+    // Isolated (container) is the default and stays exempt.
+    expect(toolRequiresApproval("shell", false, { isolated: true })).toBe(false);
+    // Host-backed `desktop` computer: consequential.
+    for (const name of ["shell", "computer_act", "write_file", "open_path", "launch_app"]) {
+      expect(toolRequiresApproval(name, false, { isolated: false })).toBe(true);
+    }
+    // Reads and non-command tools are unaffected by isolation.
+    expect(toolRequiresApproval("read_file", false, { isolated: false })).toBe(false);
+    expect(toolRequiresApproval("list_files", false, { isolated: false })).toBe(false);
+    expect(toolRequiresApproval("remember", false, { isolated: false })).toBe(false);
+    // Explicitly-required builtins stay required either way.
+    expect(toolRequiresApproval("create_space", false, { isolated: false })).toBe(true);
+    expect(toolRequiresApproval("delete_bot", false, { isolated: false })).toBe(true);
+  });
+
   it("gates connector executes except obvious reads", () => {
     expect(toolRequiresApproval("gmail_send_email", true)).toBe(true);
     expect(toolRequiresApproval("crm_create_note", true)).toBe(true);

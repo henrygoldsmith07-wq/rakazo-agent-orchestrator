@@ -1569,7 +1569,12 @@ export function createRunExecutor(deps: ExecutorDeps) {
             }
           }
           const viaConnector = !BUILTIN_AGENT_TOOL_NAMES.has(name);
-          const requiresApprovalByDefault = toolRequiresApproval(name, viaConnector);
+          // A `desktop` computer runs commands on the host, not inside a container,
+          // so shell/file actions are consequential there and must be gated.
+          const isolatedCommandSandbox = computer?.kind !== "desktop";
+          const requiresApprovalByDefault = toolRequiresApproval(name, viaConnector, {
+            isolated: isolatedCommandSandbox,
+          });
           const requiresExplicitApproval = toolRequiresExplicitApproval(name);
           const connectorKind = connectorKindFromToolName(
             name,
@@ -1615,7 +1620,14 @@ export function createRunExecutor(deps: ExecutorDeps) {
           const applied =
             READ_ONLY_AGENT_TOOLS.has(name) || connectorReadOnly
               ? undefined
-              : await recordEffect(deps, run, replayEffectToolName, effectKey, effectRequest);
+              : await recordEffect(
+                  deps,
+                  run,
+                  replayEffectToolName,
+                  effectKey,
+                  effectRequest,
+                  runSecrets,
+                );
 
           const runAutoReview = async () => {
             if (!checker) return;
@@ -2492,7 +2504,14 @@ export function createRunExecutor(deps: ExecutorDeps) {
                   if (early !== undefined) return early;
                 }
               }
-              const recordedEffect = await recordEffect(deps, run, name, effectKey, args);
+              const recordedEffect = await recordEffect(
+                deps,
+                run,
+                name,
+                effectKey,
+                args,
+                runSecrets,
+              );
               if (recordedEffect?.duplicate) {
                 const gate = resolveDuplicateEffectGate(recordedEffect.effect, name);
                 if (gate.action === "execute") {
@@ -2548,7 +2567,7 @@ export function createRunExecutor(deps: ExecutorDeps) {
                 onPersistFailed: uncertainEffectResult(name),
               });
             }
-            const recordedForAsk = await recordEffect(deps, run, name, effectKey, args);
+            const recordedForAsk = await recordEffect(deps, run, name, effectKey, args, runSecrets);
             const missingSecretAction = resolveMissingRunSecretAction(recordedForAsk.effect);
             if (missingSecretAction.action === "return") return missingSecretAction.result;
             const connectionId = args.connectionId ? String(args.connectionId) : undefined;
@@ -3847,6 +3866,7 @@ async function recordEffect(
   kind: string,
   executionId: string,
   request: unknown,
+  runSecrets: string[],
 ) {
   const existing = await deps.prisma.externalEffect.findUnique({
     where: { idempotencyKey: executionId },
@@ -3869,10 +3889,37 @@ async function recordEffect(
       kind,
       idempotencyKey: executionId,
       status: "intended",
-      request: request as never,
+      // ExternalEffect.request is durable storage. Redact run secrets before it
+      // is written so a credential placed in a connector argument never lands
+      // in the database in cleartext (the UI/approval path already redacts).
+      request: redactEffectRequest(request, runSecrets) as never,
     },
   });
   return { duplicate: false, effect };
+}
+
+/**
+ * Structured secret redaction for the persisted effect request. Runs each
+ * secret through the same substring scrub the event path uses, walking nested
+ * objects/arrays/strings so a secret under a nested field is caught too.
+ */
+function redactEffectRequest(request: unknown, secrets: string[]): unknown {
+  if (secrets.length === 0) return request;
+  const walk = (value: unknown): unknown => {
+    if (typeof value === "string") return redactSecrets(value, secrets);
+    if (Array.isArray(value)) return value.map(walk);
+    if (value && typeof value === "object") {
+      const output: Record<string, unknown> = {};
+      for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
+        output[key] = redactSecrets(key, secrets).includes("[redacted]")
+          ? "[redacted]"
+          : walk(nested);
+      }
+      return output;
+    }
+    return value;
+  };
+  return walk(request);
 }
 
 async function completeEffect(

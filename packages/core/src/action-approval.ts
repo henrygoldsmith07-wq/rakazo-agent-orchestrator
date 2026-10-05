@@ -52,7 +52,34 @@ export function connectorToolRequiresApproval(toolName: string): boolean {
   return !READ_ONLY_CONNECTOR_PATTERN.test(toolName);
 }
 
-export function toolRequiresApproval(toolName: string, viaConnector: boolean): boolean {
+/**
+ * Tools that are only exempt while they run inside an isolated sandbox.
+ *
+ * Under a container the boundary is the container, so routine shell and file
+ * edits need no extra gate. Against a host-backed `desktop` computer the
+ * command runs in the host OS process tree, so these become consequential and
+ * must pass the normal approval path.
+ */
+const HOST_COMMAND_TOOLS = new Set([
+  "shell",
+  "computer_act",
+  "write_file",
+  "open_path",
+  "launch_app",
+]);
+
+/**
+ * `isolated` defaults to true (isolated sandbox), so existing callers and the
+ * common container case are unchanged. Pass `false` when the run executes on a
+ * host-backed computer.
+ */
+export function toolRequiresApproval(
+  toolName: string,
+  viaConnector: boolean,
+  options: { isolated?: boolean } = {},
+): boolean {
+  const isolated = options.isolated ?? true;
+  if (!isolated && HOST_COMMAND_TOOLS.has(toolName)) return true;
   if (APPROVAL_EXEMPT_TOOLS.has(toolName)) return false;
   if (toolRequiresExplicitApproval(toolName)) return true;
   if (APPROVAL_REQUIRED_BUILTIN_TOOLS.has(toolName)) return true;
