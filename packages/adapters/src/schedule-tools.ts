@@ -145,7 +145,8 @@ export function resolveScheduleTiming(
   // value, so `*/1440 * * * *` fires every hour at :00 — not every 1440
   // minutes. Refuse instead of silently scheduling something far more
   // frequent than the bot asked for.
-  const maxEvery = unit === "minutes" ? 59 : unit === "hours" ? 23 : 366;
+  // Days map to the day-of-month field (`0 0 */n * *`), whose range is 1-31.
+  const maxEvery = unit === "minutes" ? 59 : unit === "hours" ? 23 : 31;
   if (every > maxEvery) {
     return {
       ok: false,

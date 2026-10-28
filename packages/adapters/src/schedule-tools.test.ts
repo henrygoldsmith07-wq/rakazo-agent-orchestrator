@@ -79,16 +79,16 @@ describe("resolveScheduleTiming", () => {
       ok: false,
       error: "every must be at most 23 hours.",
     });
-    expect(resolveScheduleTiming({ every: 367, unit: "days" })).toEqual({
+    expect(resolveScheduleTiming({ every: 32, unit: "days" })).toEqual({
       ok: false,
-      error: "every must be at most 366 days.",
+      error: "every must be at most 31 days.",
     });
   });
 
   it("accepts interval steps inside the cron field range", () => {
     expect(resolveScheduleTiming({ every: 59, unit: "minutes" }).ok).toBe(true);
     expect(resolveScheduleTiming({ every: 23, unit: "hours" }).ok).toBe(true);
-    expect(resolveScheduleTiming({ every: 366, unit: "days" }).ok).toBe(true);
+    expect(resolveScheduleTiming({ every: 31, unit: "days" }).ok).toBe(true);
   });
 
   it("rejects malformed cron expressions", () => {
