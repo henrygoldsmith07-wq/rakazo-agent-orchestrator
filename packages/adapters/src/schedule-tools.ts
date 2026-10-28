@@ -141,6 +141,17 @@ export function resolveScheduleTiming(
   if (unit === "minutes" && every < 1) {
     return { ok: false, error: "minimum interval is 1 minute" };
   }
+  // A step wider than its cron field's range matches only the field's first
+  // value, so `*/1440 * * * *` fires every hour at :00 — not every 1440
+  // minutes. Refuse instead of silently scheduling something far more
+  // frequent than the bot asked for.
+  const maxEvery = unit === "minutes" ? 59 : unit === "hours" ? 23 : 366;
+  if (every > maxEvery) {
+    return {
+      ok: false,
+      error: `every must be at most ${maxEvery} ${unit}.`,
+    };
+  }
   const cron = cronFromPreset({ freq: "Interval", n: every, unit });
   const intervalError = validateRepeatingCron(cron);
   if (intervalError) return { ok: false, error: intervalError };
