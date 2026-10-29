@@ -642,26 +642,31 @@ export async function subscribeThread(
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
+  const handleChunk = (chunk: string) => {
+    const data = chunk
+      .split("\n")
+      .filter((line) => line.startsWith("data:"))
+      .map((line) => line.slice(5).trim())
+      .join("");
+    if (!data || data === "[DONE]") return;
+    try {
+      const parsed = JSON.parse(data) as { json?: ThreadEvent; error?: { message?: string } };
+      if (parsed.json?.type) onEvent(parsed.json);
+    } catch {
+      // Ignore malformed frames and keep the subscription alive.
+    }
+  };
   while (!signal.aborted) {
     const { done, value } = await reader.read();
-    if (done) break;
+    if (done) {
+      buffer += decoder.decode();
+      if (buffer) handleChunk(buffer);
+      break;
+    }
     buffer += decoder.decode(value, { stream: true });
     const chunks = buffer.split("\n\n");
     buffer = chunks.pop() ?? "";
-    for (const chunk of chunks) {
-      const data = chunk
-        .split("\n")
-        .filter((line) => line.startsWith("data:"))
-        .map((line) => line.slice(5).trim())
-        .join("");
-      if (!data || data === "[DONE]") continue;
-      try {
-        const parsed = JSON.parse(data) as { json?: ThreadEvent; error?: { message?: string } };
-        if (parsed.json?.type) onEvent(parsed.json);
-      } catch {
-        // ignore keepalives and partial frames
-      }
-    }
+    for (const chunk of chunks) handleChunk(chunk);
   }
 }
 
