@@ -98,9 +98,16 @@ const structuredMentionTarget = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("connector"), id: Id }),
 ]);
 
+/**
+ * Same per-message ceiling as voice.prepare (z.string().max(20000)): a single
+ * chat send must not be able to push a multi-megabyte prompt into every run it
+ * wakes. Attachments are bounded separately by ATTACHMENT_MAX_BASE64_LENGTH.
+ */
+export const THREAD_MESSAGE_TEXT_MAX_LENGTH = 20_000;
+
 const threadSendInput = threadTarget
   .safeExtend({
-    text: z.string().optional(),
+    text: z.string().max(THREAD_MESSAGE_TEXT_MAX_LENGTH).optional(),
     artifactIds: z.array(Id).max(ATTACHMENT_MAX_COUNT).optional(),
     /** Bare bot ids (legacy) or typed mention chips from the composer. */
     mentions: z
