@@ -39,3 +39,27 @@ describe("thread send text boundary", () => {
     expect(parseSendInput(oversized({ groupId: "group-1" }))).not.toBeNull();
   });
 });
+
+describe("thread follow-up and answer text boundaries", () => {
+  const followUpSchema = appContract.threads.followUp["~orpc"].inputSchema;
+  const answerSchema = appContract.threads.answer["~orpc"].inputSchema;
+
+  function validate(schema: unknown, input: unknown): unknown[] | null {
+    const standard = schema as {
+      "~standard": { validate: (value: unknown) => { issues?: unknown[] } };
+    };
+    return (standard["~standard"].validate(input) as { issues?: unknown[] }).issues ?? null;
+  }
+
+  it("bounds the follow-up prompt at the same ceiling as a first send", () => {
+    const base = { botId: "bot-1" };
+    expect(validate(followUpSchema, { ...base, text: "x".repeat(20_000) })).toBeNull();
+    expect(validate(followUpSchema, oversized(base))).not.toBeNull();
+  });
+
+  it("bounds an ask answer at the same ceiling as a first send", () => {
+    const base = { botId: "bot-1", runId: "run-1", messageId: "message-1" };
+    expect(validate(answerSchema, { ...base, answer: "x".repeat(20_000) })).toBeNull();
+    expect(validate(answerSchema, { ...base, answer: "x".repeat(20_001) })).not.toBeNull();
+  });
+});

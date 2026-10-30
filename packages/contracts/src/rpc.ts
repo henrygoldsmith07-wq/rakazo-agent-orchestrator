@@ -286,7 +286,9 @@ export const appContract = {
       .output(z.object({ ok: z.literal(true) })),
     stop: oc.input(threadTarget).output(z.object({ ok: z.literal(true) })),
     followUp: oc
-      .input(threadTarget.safeExtend({ text: z.string().min(1) }))
+      .input(
+        threadTarget.safeExtend({ text: z.string().min(1).max(THREAD_MESSAGE_TEXT_MAX_LENGTH) }),
+      )
       .output(z.object({ ok: z.literal(true) })),
     clear: oc.input(threadTarget).output(z.object({ ok: z.literal(true) })),
     answer: oc
@@ -294,7 +296,7 @@ export const appContract = {
         threadTarget.safeExtend({
           runId: Id,
           messageId: Id,
-          answer: z.string().min(1),
+          answer: z.string().min(1).max(THREAD_MESSAGE_TEXT_MAX_LENGTH),
         }),
       )
       .output(z.object({ ok: z.literal(true) })),
