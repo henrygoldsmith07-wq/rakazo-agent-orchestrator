@@ -12,6 +12,11 @@ describe("screenLeaseId", () => {
     expect(screenLeaseId("boot:abc", 3)).toBe("boot:abc:3");
     expect(parseScreenLeaseId("boot:abc:3")).toEqual({ ownerId: "boot:abc", fence: 3 });
     expect(parseScreenLeaseId("run-1")).toEqual({ ownerId: "run-1", fence: 0 });
+    expect(parseScreenLeaseId("run-1:1e2")).toEqual({ ownerId: "run-1:1e2", fence: 0 });
+    expect(parseScreenLeaseId("run-1:9007199254740992")).toEqual({
+      ownerId: "run-1:9007199254740992",
+      fence: 0,
+    });
   });
 });
 

@@ -5,8 +5,10 @@ export function screenLeaseId(runId: string, fence: number): string {
 export function parseScreenLeaseId(leaseId: string): { ownerId: string; fence: number } {
   const separator = leaseId.lastIndexOf(":");
   if (separator <= 0) return { ownerId: leaseId, fence: 0 };
-  const fence = Number(leaseId.slice(separator + 1));
-  if (!Number.isInteger(fence) || fence < 0) return { ownerId: leaseId, fence: 0 };
+  const rawFence = leaseId.slice(separator + 1);
+  if (!/^\d+$/.test(rawFence)) return { ownerId: leaseId, fence: 0 };
+  const fence = Number(rawFence);
+  if (!Number.isSafeInteger(fence)) return { ownerId: leaseId, fence: 0 };
   return { ownerId: leaseId.slice(0, separator), fence };
 }
 
