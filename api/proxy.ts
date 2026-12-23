@@ -30,10 +30,11 @@ export const config = {
 export default {
   async fetch(request: Request): Promise<Response> {
     const incoming = new URL(request.url);
-    const { path, search } = resolveRequestTarget(incoming);
-    if (!isAllowedPath(path)) {
+    const resolved = resolveRequestTarget(incoming);
+    if (!resolved || !isAllowedPath(resolved.path)) {
       return Response.json({ error: "Not found" }, { status: 404 });
     }
+    const { path, search } = resolved;
 
     const origin = resolveApiOrigin();
     if (!origin) {
@@ -109,26 +110,56 @@ function resolveApiOrigin(): URL | null {
   }
 }
 
-function resolveRequestTarget(incoming: URL): { path: string; search: string } {
+function resolveRequestTarget(incoming: URL): { path: string; search: string } | null {
   const rewrittenPath = incoming.searchParams.get(PROXY_PATH_QUERY);
   if (rewrittenPath !== null) {
     const path = normalizePath(rewrittenPath);
+    if (!path) return null;
     const query = new URLSearchParams(incoming.searchParams);
     query.delete(PROXY_PATH_QUERY);
     const serialized = query.toString();
     return { path, search: serialized ? `?${serialized}` : "" };
   }
 
-  return {
-    path: stripProxyPrefix(incoming.pathname),
-    search: incoming.search,
-  };
+  const path = normalizePath(stripProxyPrefix(incoming.pathname));
+  if (!path) return null;
+  return { path, search: incoming.search };
 }
 
-function normalizePath(pathname: string): string {
+function normalizePath(pathname: string): string | null {
   const trimmed = pathname.trim();
   if (!trimmed) return "/";
-  return trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+  const withSlash = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+  if (withSlash.includes("\\") || withSlash.includes("\0")) return null;
+  for (const segment of withSlash.split("/")) {
+    const decoded = decodeSegment(segment);
+    if (
+      decoded === null ||
+      decoded === "." ||
+      decoded === ".." ||
+      decoded.includes("/") ||
+      decoded.includes("\\") ||
+      decoded.includes("\0")
+    ) {
+      return null;
+    }
+  }
+  return withSlash;
+}
+
+function decodeSegment(segment: string): string | null {
+  let decoded = segment;
+  for (let round = 0; round < 4; round += 1) {
+    let next: string;
+    try {
+      next = decodeURIComponent(decoded);
+    } catch {
+      return null;
+    }
+    if (next === decoded) return decoded;
+    decoded = next;
+  }
+  return null;
 }
 
 function stripProxyPrefix(pathname: string): string {
