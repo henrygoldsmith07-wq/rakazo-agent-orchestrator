@@ -32,19 +32,16 @@ export type HomeCopy = {
     copyFailed: string;
   };
   selfHost: {
-    eyebrow: string;
     heading: string;
     copy: string;
     features: Array<{ title: string; body: string }>;
   };
   roster: {
-    eyebrow: string;
     heading: string;
     copy: string;
     bots: RosterBot[];
   };
   openSource: {
-    eyebrow: string;
     heading: string;
     copy: string;
     selfHostTitle: string;
@@ -69,7 +66,6 @@ export type HomeCopy = {
   };
   getStartedDialog: {
     closeLabel: string;
-    eyebrow: string;
     title: string;
     copy: string;
     selfHostNow: string;
@@ -291,7 +287,6 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       copyFailed: "Copy failed. Try again.",
     },
     selfHost: {
-      eyebrow: "Self-hosted",
       heading: "The computer is yours",
       copy: "Run Rakazo on your machine. Your keys, your model, your data.",
       features: [
@@ -310,13 +305,11 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       ],
     },
     roster: {
-      eyebrow: "Bot Templates",
       heading: "Give each bot a job",
       copy: "Start a new bot and it interviews you. A few questions about the work, how you write, and where it lives. Then it gets going.",
       bots: EN_ROSTER,
     },
     openSource: {
-      eyebrow: "Open source",
       heading: "No pricing page. Just the repo.",
       copy: "Rakazo is Apache-2.0 licensed and runs on your own machine with your own model keys. Nothing is gated, nothing phones home.",
       selfHostTitle: "Self-host",
@@ -356,7 +349,6 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     getStartedDialog: {
       closeLabel: "Close get started dialog",
-      eyebrow: "Get started",
       title: "How do you want to start?",
       copy: "Self-host on your machine, or join the Cloud waitlist.",
       selfHostNow: "Self-host now",
@@ -423,7 +415,6 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       copyFailed: "Kopieren fehlgeschlagen. Erneut versuchen.",
     },
     selfHost: {
-      eyebrow: "Self-hosted",
       heading: "Der Computer gehört dir",
       copy: "Betreibe Rakazo auf deiner Maschine. Deine Keys, dein Modell, deine Daten.",
       features: [
@@ -442,13 +433,11 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       ],
     },
     roster: {
-      eyebrow: "Bot-Vorlagen",
       heading: "Gib jedem Bot eine Aufgabe",
       copy: "Starte einen neuen Bot und er interviewt dich. Ein paar Fragen zur Arbeit, zu deinem Schreibstil und wo sie lebt. Dann legt er los.",
       bots: DE_ROSTER,
     },
     openSource: {
-      eyebrow: "Open Source",
       heading: "Keine Preisseite. Nur das Repo.",
       copy: "Rakazo ist Apache-2.0-lizenziert und läuft auf deiner Maschine mit deinen Model-Keys. Nichts ist freigeschaltet, nichts telefoniert nach Hause.",
       selfHostTitle: "Self-host",
@@ -488,7 +477,6 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     getStartedDialog: {
       closeLabel: "Loslegen-Dialog schließen",
-      eyebrow: "Loslegen",
       title: "Wie willst du starten?",
       copy: "Self-host auf deiner Maschine, oder auf die Cloud-Warteliste.",
       selfHostNow: "Jetzt self-hosten",
@@ -554,7 +542,6 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       copyFailed: "복사 실패. 다시 시도하세요.",
     },
     selfHost: {
-      eyebrow: "셀프 호스트",
       heading: "컴퓨터는 당신 것",
       copy: "당신 머신에서 Rakazo를 실행하세요. 키, 모델, 데이터는 모두 당신 것.",
       features: [
@@ -573,13 +560,11 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       ],
     },
     roster: {
-      eyebrow: "봇 템플릿",
       heading: "봇마다 역할을 주세요",
       copy: "새 봇을 시작하면 인터뷰합니다. 업무, 글쓰기 방식, 작업이 어디에 있는지 몇 가지 질문. 그다음 바로 시작합니다.",
       bots: KO_ROSTER,
     },
     openSource: {
-      eyebrow: "오픈소스",
       heading: "가격 페이지 없음. 리포만.",
       copy: "Rakazo는 Apache-2.0 라이선스이며, 당신 머신에서 당신 모델 키로 실행됩니다. 잠긴 기능도, 외부로 연락하는 것도 없습니다.",
       selfHostTitle: "셀프 호스트",
@@ -619,7 +604,6 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     getStartedDialog: {
       closeLabel: "시작하기 대화상자 닫기",
-      eyebrow: "시작하기",
       title: "어떻게 시작할까요?",
       copy: "당신 머신에서 셀프 호스트하거나, Cloud 대기열에 등록하세요.",
       selfHostNow: "지금 셀프 호스트",
@@ -685,7 +669,6 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       copyFailed: "复制失败。请重试。",
     },
     selfHost: {
-      eyebrow: "自托管",
       heading: "电脑归你所有",
       copy: "在你自己的机器上运行 Rakazo。密钥、模型、数据，都归你所有。",
       features: [
@@ -704,13 +687,11 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       ],
     },
     roster: {
-      eyebrow: "Bot 模板",
       heading: "给每个 Bot 分配一份工作",
       copy: "新建一个 Bot，它会先面试你：几个关于工作内容、写作风格和运行位置的问题。然后它就开始干活。",
       bots: ZH_ROSTER,
     },
     openSource: {
-      eyebrow: "开源",
       heading: "没有定价页，只有代码仓库。",
       copy: "Rakazo 采用 Apache-2.0 许可证，在你自己的机器上用你自己的模型密钥运行。没有功能墙，也不会偷偷外联。",
       selfHostTitle: "自托管",
@@ -750,7 +731,6 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     getStartedDialog: {
       closeLabel: "关闭开始使用对话框",
-      eyebrow: "开始使用",
       title: "你想如何开始？",
       copy: "在你的机器上自托管，或加入云端候补名单。",
       selfHostNow: "立即自托管",

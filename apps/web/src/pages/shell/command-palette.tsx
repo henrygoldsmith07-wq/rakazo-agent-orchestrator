@@ -2,7 +2,6 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type { Bot } from "@rakazo/contracts";
 import {
-  Badge,
   BotAvatar,
   Command,
   CommandDialog,
@@ -129,12 +128,9 @@ export function CommandPalette({
                         {bot.name}
                       </span>
                       {titleTag ? (
-                        <Badge
-                          variant="secondary"
-                          className="max-w-[40%] truncate rounded-full px-1.5 py-0 text-[11px] font-normal text-muted-foreground"
-                        >
+                        <span className="max-w-[40%] truncate text-[12px] text-muted-foreground">
                           {titleTag}
-                        </Badge>
+                        </span>
                       ) : null}
                     </div>
                     {subtitle ? (

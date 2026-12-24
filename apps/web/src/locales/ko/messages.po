@@ -355,6 +355,10 @@ msgstr "승인"
 msgid "Approve this server to let your agent use its tools."
 msgstr "이 서버를 승인하면 Bot이 제공되는 도구를 사용할 수 있습니다."
 
+#: src/pages/MessagingSettingsOverlay.tsx:29
+msgid "Approved"
+msgstr ""
+
 #: src/pages/BotContextMenu.tsx:136
 msgid "Archive"
 msgstr "보관"
@@ -568,6 +572,10 @@ msgstr "채널"
 #: src/pages/shell/message-cards.tsx:228
 msgid "Chart failed to render: {error}"
 msgstr "차트를 표시하지 못했습니다: {error}"
+
+#: src/pages/SpaceSearch.tsx:8
+msgid "Chat"
+msgstr ""
 
 #: src/pages/MessagingSettingsOverlay.tsx:106
 msgid "Chat apps"
@@ -1236,6 +1244,10 @@ msgstr "일"
 msgid "Decline"
 msgstr "거절"
 
+#: src/pages/MessagingSettingsOverlay.tsx:31
+msgid "Declined"
+msgstr ""
+
 #: src/pages/shell/bot-panel.tsx:369
 msgid "Default (medium)"
 msgstr "기본(보통)"
@@ -1479,6 +1491,10 @@ msgstr "실패했습니다."
 msgid "Failure handling"
 msgstr "실패했을 때 처리"
 
+#: src/pages/SpaceSearch.tsx:12
+msgid "File"
+msgstr ""
+
 #: src/pages/ModelSettingsOverlay.tsx:444
 #: src/pages/Onboarding.tsx:372
 msgid "Find models"
@@ -1700,6 +1716,10 @@ msgstr "라이트"
 #: src/pages/RoutineEditor.tsx:59
 msgid "Linear issue"
 msgstr "Linear 이슈"
+
+#: src/pages/SpaceSearch.tsx:14
+msgid "Link"
+msgstr ""
 
 #: src/pages/MessagingSettingsOverlay.tsx:169
 msgid "Link a chat app"
@@ -2247,6 +2267,10 @@ msgstr "API 키를 붙여넣으세요"
 msgid "Paused"
 msgstr "일시 중지됨"
 
+#: src/pages/MessagingSettingsOverlay.tsx:27
+msgid "Pending"
+msgstr ""
+
 #: src/pages/ModelSettingsOverlay.tsx:528
 #: src/pages/VoiceSettingsOverlay.tsx:240
 msgid "Personal credential"
@@ -2468,6 +2492,10 @@ msgstr "Rakazo로 돌아가기"
 #: src/pages/MessagingSettingsOverlay.tsx:318
 msgid "Revoke"
 msgstr "연결 해제"
+
+#: src/pages/MessagingSettingsOverlay.tsx:33
+msgid "Revoked"
+msgstr ""
 
 #: src/pages/AccountSettingsOverlay.tsx:188
 msgid "Robot"

@@ -874,7 +874,7 @@ function renderTreeNode(
               >
                 {bot.name}
               </button>
-              <StatusPill status={bot.status} />
+              <StatusLabel status={bot.status} />
             </div>
             <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground">
               {bot.title || <Trans>Agent</Trans>}
@@ -920,15 +920,13 @@ function renderTreeNode(
   );
 }
 
-function StatusPill({ status }: { status: string }) {
+function StatusLabel({ status }: { status: string }) {
   const label = status === "idle" ? "Ready" : status;
-  const className = ["running", "queued", "leased"].includes(status)
-    ? "bg-primary/10 text-foreground"
-    : status === "failed"
-      ? "bg-destructive/10 text-destructive"
-      : status === "completed"
-        ? "bg-success/10 text-success"
-        : "bg-muted text-muted-foreground";
+  if (!["running", "queued", "leased", "failed"].includes(status)) {
+    return <span className="text-[11px] text-muted-foreground capitalize">{label}</span>;
+  }
+  const className =
+    status === "failed" ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-foreground";
   return (
     <span className={`rounded-full px-2 py-0.5 text-[11px] capitalize ${className}`}>{label}</span>
   );

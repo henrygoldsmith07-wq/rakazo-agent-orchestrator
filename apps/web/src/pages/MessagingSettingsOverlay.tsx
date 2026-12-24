@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import type {
   Bot,
@@ -19,6 +20,21 @@ import { useEffect, useState } from "react";
 
 import { providerLabel } from "../lib/messaging";
 import { rpc } from "../lib/rpc";
+
+function connectionStatusLabel(status: MessagingAgentConnection["status"]) {
+  switch (status) {
+    case "pending":
+      return t`Pending`;
+    case "approved":
+      return t`Approved`;
+    case "declined":
+      return t`Declined`;
+    case "revoked":
+      return t`Revoked`;
+    default:
+      return status;
+  }
+}
 
 export function MessagingSettingsOverlay({ onClose }: { onClose: () => void }) {
   const { t } = useLingui();
@@ -270,7 +286,7 @@ export function MessagingSettingsOverlay({ onClose }: { onClose: () => void }) {
                     {"'s "}
                     {connection.peerBotName}{" "}
                     <span className="text-[12px] text-muted-foreground/70">
-                      {connection.status}
+                      {connectionStatusLabel(connection.status)}
                     </span>
                   </span>
                   <span className="flex gap-2">

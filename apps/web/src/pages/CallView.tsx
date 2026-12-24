@@ -237,9 +237,6 @@ export function CallView({
         className="max-w-[420px] rounded-3xl p-6 text-center sm:max-w-[420px]"
       >
         <DialogHeader className="items-center gap-2">
-          <div className="text-[13px] uppercase tracking-[0.12em] text-muted-foreground/80">
-            <Trans>Call</Trans>
-          </div>
           <DialogTitle className="text-[22px]">{botName}</DialogTitle>
         </DialogHeader>
         <div className="mt-1 text-[15px] text-foreground/75">
