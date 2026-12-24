@@ -24,9 +24,11 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "pnpm dev",
+    // Serve the production build: the dev server's dependency optimizer can
+    // answer 504 "Outdated Optimize Dep" and reload the page mid-screenshot.
+    command: "pnpm build && pnpm preview",
     url: baseURL,
     reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
+    timeout: 180_000,
   },
 });
