@@ -33,6 +33,20 @@ describe("marketing site middleware", () => {
     );
   });
 
+  it("serves localized homepages to generic agent fetches instead of a Markdown 404", () => {
+    for (const path of ["/de/", "/ko/", "/zh/"]) {
+      for (const accept of ["*/*", null]) {
+        const headers: Record<string, string> = accept === null ? {} : { accept };
+        const response = middleware(new Request(`https://rakazo.com${path}`, { headers }));
+
+        expect(response.status).toBe(200);
+        expect(response.headers.get("content-type")).not.toBe(
+          "text/markdown; charset=utf-8",
+        );
+      }
+    }
+  });
+
   it("returns 406 for representations the site does not provide", async () => {
     const response = middleware(
       new Request("https://rakazo.com/", {

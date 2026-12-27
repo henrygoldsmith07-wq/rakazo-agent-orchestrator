@@ -2,6 +2,7 @@ import { next } from "@vercel/functions";
 import {
   getMarkdownAlternate,
   getMarkdownDocument,
+  isKnownPage,
   markdownResponse,
   negotiateRepresentation,
   NOT_FOUND_MARKDOWN,
@@ -21,7 +22,9 @@ export default function middleware(request: Request): Response {
   const representation = negotiateRepresentation(acceptHeader);
   const markdown = getMarkdownDocument(pathname);
   const genericAgentNotFound =
-    !markdown && (!acceptHeader?.trim() || acceptHeader.trim() === "*/*");
+    !markdown &&
+    !isKnownPage(pathname) &&
+    (!acceptHeader?.trim() || acceptHeader.trim() === "*/*");
 
   if (representation === "markdown" || genericAgentNotFound) {
     return markdownResponse(

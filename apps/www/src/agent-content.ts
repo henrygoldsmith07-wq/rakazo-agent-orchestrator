@@ -182,6 +182,15 @@ export function getMarkdownDocument(pathname: string): string | undefined {
   return MARKDOWN_DOCUMENTS.get(normalizePathname(pathname));
 }
 
+/** Localized homepages render HTML only; they mirror LOCALES in i18n/locales.ts. */
+const LOCALIZED_HOME_PATHS = new Set(["/de", "/ko", "/zh"]);
+
+/** Real pages that exist even when they have no Markdown document. */
+export function isKnownPage(pathname: string): boolean {
+  const normalizedPathname = normalizePathname(pathname);
+  return MARKDOWN_DOCUMENTS.has(normalizedPathname) || LOCALIZED_HOME_PATHS.has(normalizedPathname);
+}
+
 export function getMarkdownAlternate(pathname: string): string | undefined {
   const normalizedPathname = normalizePathname(pathname);
   if (!MARKDOWN_DOCUMENTS.has(normalizedPathname)) return undefined;
