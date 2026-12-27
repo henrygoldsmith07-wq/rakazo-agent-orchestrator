@@ -5,9 +5,11 @@ import {
   HOME_MARKDOWN,
   getMarkdownAlternate,
   getMarkdownDocument,
+  isKnownPage,
   markdownResponse,
   negotiateRepresentation,
 } from "./agent-content";
+import { LOCALES, localeHomePath } from "./i18n/locales";
 
 describe("agent content negotiation", () => {
   it("serves Markdown when it is the most specific preferred representation", () => {
@@ -40,6 +42,14 @@ describe("agent content negotiation", () => {
     expect(getMarkdownDocument("/missing")).toBeUndefined();
     expect(getMarkdownAlternate("/missing")).toBeUndefined();
     expect(getMarkdownAlternate("/changelog")).toBeUndefined();
+  });
+
+  it("treats every localized homepage as a known page", () => {
+    for (const locale of LOCALES) {
+      expect(isKnownPage(localeHomePath(locale))).toBe(true);
+    }
+    expect(isKnownPage("/de")).toBe(true);
+    expect(isKnownPage("/missing")).toBe(false);
   });
 
   it("publishes specific when-to-use instructions for agents", () => {
