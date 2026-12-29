@@ -15,7 +15,7 @@ type AuthCapabilities = {
 };
 
 const fieldClass = "mt-2 h-12 rounded-xl px-4 text-base md:text-base";
-const submitClass = "mt-3 h-12 w-full rounded-xl text-base";
+const submitClass = "mt-3 h-12 w-full rounded-full text-base";
 
 export function AuthPage({ mode }: { mode: AuthMode }) {
   const { t } = useLingui();
@@ -138,7 +138,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                 size="lg"
                 disabled={pending || googlePending}
                 onClick={() => void continueWithGoogle()}
-                className="h-12 w-full rounded-xl text-base"
+                className="h-12 w-full rounded-full text-base"
               >
                 <GoogleMark />
                 {googlePending ? <Trans>Connecting…</Trans> : <Trans>Continue with Google</Trans>}
@@ -370,17 +370,23 @@ function AuthFrame({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-full items-center justify-center bg-background px-6 py-16 text-foreground">
-      <form onSubmit={onSubmit} className="flex w-[460px] flex-col items-center">
-        <div className="flex h-[74px] w-[74px] items-center justify-center gap-[11px] rounded-full bg-muted">
-          <span className="h-5 w-[9px] rounded-full bg-primary" />
-          <span className="h-5 w-[9px] rounded-full bg-primary" />
+    <div className="flex min-h-full items-center justify-center bg-background px-5 py-12 text-foreground">
+      <form
+        onSubmit={onSubmit}
+        className="flex w-full max-w-[420px] flex-col items-center rounded-3xl border border-border bg-card px-6 py-10 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_18px_40px_-12px_rgba(15,23,42,0.18)]"
+      >
+        <div className="flex h-[88px] w-[88px] items-center justify-center gap-[12px] rounded-[28px] border border-border bg-background shadow-sm">
+          <span className="h-6 w-[10px] rounded-full bg-primary" />
+          <span className="h-6 w-[10px] rounded-full bg-primary" />
         </div>
-        <InstallAppButton className="mt-4" />
-        <h1 aria-live="polite" className="mb-9 mt-7 text-4xl font-medium tracking-tight">
+        <h1
+          aria-live="polite"
+          className="mb-9 mt-8 text-center text-[32px] font-semibold leading-[1.1] tracking-[-0.02em]"
+        >
           {title}
         </h1>
         {children}
+        <InstallAppButton className="mt-6" />
       </form>
     </div>
   );
