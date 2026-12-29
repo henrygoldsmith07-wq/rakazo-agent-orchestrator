@@ -3168,3 +3168,39 @@ msgstr "{hostLabel}에서 실행하면 Bot이 내 계정 권한으로 동작하�
 #: src/pages/Welcome.tsx:21
 msgid "Your team of always-on agents<0/>that you can give real work to."
 msgstr "언제든 실제 작업을 맡길 수 있는<0/>나만의 Agent 팀"
+
+#: src/pages/Onboarding.tsx
+msgid "What should your first bot handle?"
+msgstr "첫 봇이 무엇을 처리할까요?"
+
+#: src/pages/Onboarding.tsx
+msgid "Inbox triage"
+msgstr "받은편지함 정리"
+
+#: src/pages/Onboarding.tsx
+msgid "Outbound research"
+msgstr "아웃바운드 리서치"
+
+#: src/pages/Onboarding.tsx
+msgid "Recruiting review"
+msgstr "지원자 검토"
+
+#: src/pages/Onboarding.tsx
+msgid "Weekly report"
+msgstr "주간 보고서"
+
+#: src/pages/Onboarding.tsx
+msgid "Sorts incoming email and drafts the replies you owe."
+msgstr "들어온 이메일을 분류하고 보내야 할 답장을 초안합니다."
+
+#: src/pages/Onboarding.tsx
+msgid "Researches accounts and writes the outreach you send."
+msgstr "계정을 조사하고 보낼 아웃리치를 작성합니다."
+
+#: src/pages/Onboarding.tsx
+msgid "Reads every applicant and flags the ones worth a call."
+msgstr "지원자를 모두 읽고 통화할 만한 사람을 표시합니다."
+
+#: src/pages/Onboarding.tsx
+msgid "Pulls the numbers and writes your Monday summary."
+msgstr "숫자를 모아 월요일 요약을 작성합니다."

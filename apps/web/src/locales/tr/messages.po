@@ -3168,3 +3168,39 @@ msgstr "Botların {hostLabel} üzerinde çalışmasına izin verirsen işletim s
 #: src/pages/Welcome.tsx:21
 msgid "Your team of always-on agents<0/>that you can give real work to."
 msgstr "Gerçek işler verebileceğin,<0/>her zaman açık agent takımın."
+
+#: src/pages/Onboarding.tsx
+msgid "What should your first bot handle?"
+msgstr "İlk botun neyle ilgilensin?"
+
+#: src/pages/Onboarding.tsx
+msgid "Inbox triage"
+msgstr "Gelen kutusu düzeni"
+
+#: src/pages/Onboarding.tsx
+msgid "Outbound research"
+msgstr "Potansiyel müşteri araştırması"
+
+#: src/pages/Onboarding.tsx
+msgid "Recruiting review"
+msgstr "Aday incelemesi"
+
+#: src/pages/Onboarding.tsx
+msgid "Weekly report"
+msgstr "Haftalık rapor"
+
+#: src/pages/Onboarding.tsx
+msgid "Sorts incoming email and drafts the replies you owe."
+msgstr "Gelen e-postaları ayıklar ve göndermen gereken yanıtları taslaklar."
+
+#: src/pages/Onboarding.tsx
+msgid "Researches accounts and writes the outreach you send."
+msgstr "Hesapları araştırır ve göndereceğin ilk mesajı yazar."
+
+#: src/pages/Onboarding.tsx
+msgid "Reads every applicant and flags the ones worth a call."
+msgstr "Her adayı okur ve aranmaya değer olanları işaretler."
+
+#: src/pages/Onboarding.tsx
+msgid "Pulls the numbers and writes your Monday summary."
+msgstr "Rakamları toplar ve pazartesi özetini yazar."

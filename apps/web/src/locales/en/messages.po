@@ -3168,3 +3168,39 @@ msgstr "Your OS will not ask for extra permission if you let bots run on {hostLa
 #: src/pages/Welcome.tsx:21
 msgid "Your team of always-on agents<0/>that you can give real work to."
 msgstr "Your team of always-on agents<0/>that you can give real work to."
+
+#: src/pages/Onboarding.tsx
+msgid "What should your first bot handle?"
+msgstr "What should your first bot handle?"
+
+#: src/pages/Onboarding.tsx
+msgid "Inbox triage"
+msgstr "Inbox triage"
+
+#: src/pages/Onboarding.tsx
+msgid "Outbound research"
+msgstr "Outbound research"
+
+#: src/pages/Onboarding.tsx
+msgid "Recruiting review"
+msgstr "Recruiting review"
+
+#: src/pages/Onboarding.tsx
+msgid "Weekly report"
+msgstr "Weekly report"
+
+#: src/pages/Onboarding.tsx
+msgid "Sorts incoming email and drafts the replies you owe."
+msgstr "Sorts incoming email and drafts the replies you owe."
+
+#: src/pages/Onboarding.tsx
+msgid "Researches accounts and writes the outreach you send."
+msgstr "Researches accounts and writes the outreach you send."
+
+#: src/pages/Onboarding.tsx
+msgid "Reads every applicant and flags the ones worth a call."
+msgstr "Reads every applicant and flags the ones worth a call."
+
+#: src/pages/Onboarding.tsx
+msgid "Pulls the numbers and writes your Monday summary."
+msgstr "Pulls the numbers and writes your Monday summary."

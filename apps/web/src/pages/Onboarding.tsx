@@ -5,7 +5,7 @@ import {
   openAiCompatibleProbeSuccessMessage,
 } from "@rakazo/contracts";
 import { Button, Input, NativeSelect, NativeSelectOption, Textarea } from "@rakazo/ui-web";
-import { Check } from "lucide-react";
+import { Check, FileText, Inbox, Search, Users } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { localizedProviderHint } from "../lib/localized-provider-hint";
@@ -21,7 +21,8 @@ export function OnboardingPage() {
   const { t } = useLingui();
   const navigate = useNavigate();
   const fieldId = useId();
-  const [step, setStep] = useState<"loading" | "model" | "bot">("loading");
+  const [step, setStep] = useState<"loading" | "goal" | "model" | "bot">("loading");
+  const [goalId, setGoalId] = useState<string | null>(null);
   const [catalog, setCatalog] = useState<ModelCatalogEntry[]>([]);
   const [query, setQuery] = useState("");
   const [showAllProviders, setShowAllProviders] = useState(false);
@@ -71,7 +72,7 @@ export function OnboardingPage() {
           setProvider(preferred.provider);
           setModelId(preferred.provider === OPENAI_COMPATIBLE_PROVIDER_ID ? "" : preferred.id);
         }
-        setStep("model");
+        setStep("goal");
       })
       .catch(() => setStep("bot"));
     return () => {
@@ -238,6 +239,50 @@ export function OnboardingPage() {
     }
   }
 
+  const goals = [
+    {
+      id: "inbox",
+      Icon: Inbox,
+      name: "Chief",
+      label: t`Inbox triage`,
+      title: t`Inbox triage`,
+      description: t`Sorts incoming email and drafts the replies you owe.`,
+    },
+    {
+      id: "research",
+      Icon: Search,
+      name: "Scout",
+      label: t`Outbound research`,
+      title: t`Outbound research`,
+      description: t`Researches accounts and writes the outreach you send.`,
+    },
+    {
+      id: "recruiting",
+      Icon: Users,
+      name: "Screener",
+      label: t`Recruiting review`,
+      title: t`Recruiting review`,
+      description: t`Reads every applicant and flags the ones worth a call.`,
+    },
+    {
+      id: "reporting",
+      Icon: FileText,
+      name: "Analyst",
+      label: t`Weekly report`,
+      title: t`Weekly report`,
+      description: t`Pulls the numbers and writes your Monday summary.`,
+    },
+  ];
+
+  function chooseGoal(goal: (typeof goals)[number]) {
+    setGoalId(goal.id);
+    setName(goal.name);
+    setTitle(goal.title);
+    setDescription(goal.description);
+  }
+
+  const stepIndex = step === "goal" ? 0 : step === "model" ? 1 : 2;
+
   return (
     <div className="min-h-full bg-background px-6 py-12">
       <div className="mx-auto w-full max-w-[560px]">
@@ -245,10 +290,78 @@ export function OnboardingPage() {
           <p className="text-muted-foreground">
             <Trans>Loading…</Trans>
           </p>
+        ) : (
+          <div className="mb-8 flex items-center justify-between">
+            <span
+              className="text-[64px] font-light leading-none tracking-tight text-muted-foreground/40"
+              aria-hidden="true"
+            >
+              {`0${stepIndex + 1}`}
+            </span>
+            <span className="flex items-center gap-1.5" aria-hidden="true">
+              {["goal", "model", "bot"].map((name, index) => (
+                <span
+                  key={name}
+                  className={`size-1.5 rounded-full ${index <= stepIndex ? "bg-foreground" : "bg-border"}`}
+                />
+              ))}
+            </span>
+          </div>
+        )}
+        {step === "goal" ? (
+          <div>
+            <h1 className="text-[36px] font-semibold leading-[1.1] tracking-[-0.02em] text-foreground">
+              <Trans>What should your first bot handle?</Trans>
+            </h1>
+            <div className="mt-8 grid gap-3">
+              {goals.map((goal) => (
+                <button
+                  key={goal.id}
+                  type="button"
+                  aria-pressed={goal.id === goalId}
+                  onClick={() => chooseGoal(goal)}
+                  className={`flex min-h-14 w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
+                    goal.id === goalId
+                      ? "border-foreground/60 bg-muted"
+                      : "border-border hover:bg-accent"
+                  }`}
+                >
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background text-foreground ring-1 ring-border">
+                    <goal.Icon className="size-4" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-medium text-foreground">
+                      {goal.label}
+                    </span>
+                    <span className="mt-0.5 block text-[13px] leading-[1.35] text-muted-foreground">
+                      {goal.description}
+                    </span>
+                  </span>
+                  <span
+                    className="flex size-5 shrink-0 items-center justify-center"
+                    aria-hidden="true"
+                  >
+                    {goal.id === goalId ? (
+                      <span className="flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                        <Check className="size-3" strokeWidth={2.5} />
+                      </span>
+                    ) : null}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <Button
+              className="mt-6 rounded-full px-5"
+              disabled={!goalId}
+              onClick={() => setStep("model")}
+            >
+              <Trans>Continue</Trans>
+            </Button>
+          </div>
         ) : null}
         {step === "model" ? (
           <div>
-            <h1 className="text-[32px] font-medium text-foreground">
+            <h1 className="text-[36px] font-semibold leading-[1.1] tracking-[-0.02em] text-foreground">
               <Trans>Connect a model</Trans>
             </h1>
             <div className="mt-8 flex items-center justify-between gap-4">
@@ -313,6 +426,21 @@ export function OnboardingPage() {
                       isSelected ? "bg-muted" : "hover:bg-accent"
                     }`}
                   >
+                    <span
+                      aria-hidden="true"
+                      className={`flex size-8 shrink-0 items-center justify-center rounded-lg text-[13px] font-medium ${
+                        isSelected
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-muted-foreground"
+                      }`}
+                    >
+                      {(entry.provider === "openai-codex"
+                        ? "ChatGPT"
+                        : (entry.providerName ?? entry.provider)
+                      )
+                        .slice(0, 1)
+                        .toUpperCase()}
+                    </span>
                     <span className="flex min-w-0 flex-1 items-center gap-2">
                       <span
                         className={`truncate text-[15px] text-foreground ${isSelected ? "font-medium" : ""}`}
@@ -558,6 +686,7 @@ export function OnboardingPage() {
             {error ? <p className="mt-3 text-sm text-destructive">{error}</p> : null}
             <div className="mt-6 flex gap-3">
               <Button
+                className="rounded-full px-5"
                 disabled={oauthPending || (isOpenAiCompatible && !openAiCompatibleReady)}
                 onClick={() => void saveModel()}
               >
@@ -580,48 +709,51 @@ export function OnboardingPage() {
         ) : null}
         {step === "bot" ? (
           <div>
-            <h1 className="text-[32px] font-medium text-foreground">
+            <h1 className="text-[36px] font-semibold leading-[1.1] tracking-[-0.02em] text-foreground">
               <Trans>Create your first bot</Trans>
             </h1>
-            <label htmlFor={`${fieldId}-name`} className="mt-8 block text-sm text-muted-foreground">
-              <Trans>Name</Trans>
-              <Input
-                id={`${fieldId}-name`}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={t`Name this bot`}
-                className="mt-2"
-              />
-            </label>
-            <label
-              htmlFor={`${fieldId}-title`}
-              className="mt-4 block text-sm text-muted-foreground"
-            >
-              <Trans>Title</Trans>
-              <Input
-                id={`${fieldId}-title`}
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder={t`Describe what this bot does`}
-                className="mt-2"
-              />
-            </label>
-            <label
-              htmlFor={`${fieldId}-description`}
-              className="mt-4 block text-sm text-muted-foreground"
-            >
-              <Trans>Description</Trans>
-              <Textarea
-                id={`${fieldId}-description`}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder={t`What this bot is for`}
-                rows={4}
-                className="mt-2"
-              />
-            </label>
+            <div className="mt-8 grid gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
+              <label htmlFor={`${fieldId}-name`} className="block text-sm text-muted-foreground">
+                <Trans>Name</Trans>
+                <Input
+                  id={`${fieldId}-name`}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={t`Name this bot`}
+                  className="mt-2"
+                />
+              </label>
+              <label htmlFor={`${fieldId}-title`} className="block text-sm text-muted-foreground">
+                <Trans>Title</Trans>
+                <Input
+                  id={`${fieldId}-title`}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder={t`Describe what this bot does`}
+                  className="mt-2"
+                />
+              </label>
+              <label
+                htmlFor={`${fieldId}-description`}
+                className="block text-sm text-muted-foreground"
+              >
+                <Trans>Description</Trans>
+                <Textarea
+                  id={`${fieldId}-description`}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder={t`What this bot is for`}
+                  rows={4}
+                  className="mt-2"
+                />
+              </label>
+            </div>
             {error ? <p className="mt-3 text-sm text-destructive">{error}</p> : null}
-            <Button className="mt-6" disabled={!name.trim()} onClick={() => void createBot()}>
+            <Button
+              className="mt-6 rounded-full px-5"
+              disabled={!name.trim()}
+              onClick={() => void createBot()}
+            >
               <Trans>Continue</Trans>
             </Button>
           </div>
