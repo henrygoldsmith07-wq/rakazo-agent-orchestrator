@@ -3168,3 +3168,39 @@ msgstr "यदि आप बॉट्स को {hostLabel} पर चलने 
 #: src/pages/Welcome.tsx:21
 msgid "Your team of always-on agents<0/>that you can give real work to."
 msgstr "हमेशा चालू रहने वाले एजेंटों की आपकी टीम<0/>जिन्हें आप असली काम सौंप सकते हैं।"
+
+#: src/pages/Onboarding.tsx
+msgid "What should your first bot handle?"
+msgstr "आपका पहला बॉट क्या संभाले?"
+
+#: src/pages/Onboarding.tsx
+msgid "Inbox triage"
+msgstr "इनबॉक्स ट्रायाज"
+
+#: src/pages/Onboarding.tsx
+msgid "Outbound research"
+msgstr "आउटबाउंड रिसर्च"
+
+#: src/pages/Onboarding.tsx
+msgid "Recruiting review"
+msgstr "भर्ती समीक्षा"
+
+#: src/pages/Onboarding.tsx
+msgid "Weekly report"
+msgstr "साप्ताहिक रिपोर्ट"
+
+#: src/pages/Onboarding.tsx
+msgid "Sorts incoming email and drafts the replies you owe."
+msgstr "आने वाले ईमेल छाँटता है और बाकी जवाब लिखता है।"
+
+#: src/pages/Onboarding.tsx
+msgid "Researches accounts and writes the outreach you send."
+msgstr "कंपनियों पर रिसर्च करता है और आपका आउटरीच लिखता है।"
+
+#: src/pages/Onboarding.tsx
+msgid "Reads every applicant and flags the ones worth a call."
+msgstr "हर आवेदक को पढ़ता है और कॉल लायक लोगों को चिह्नित करता है।"
+
+#: src/pages/Onboarding.tsx
+msgid "Pulls the numbers and writes your Monday summary."
+msgstr "आँकड़े जुटाता है और आपकी सोमवार की रिपोर्ट लिखता है।"

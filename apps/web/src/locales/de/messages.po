@@ -3168,3 +3168,39 @@ msgstr "Auf {hostLabel} fragt dein Betriebssystem nicht nach zusätzlichen Berec
 #: src/pages/Welcome.tsx:21
 msgid "Your team of always-on agents<0/>that you can give real work to."
 msgstr "Dein Team aus jederzeit verfügbaren Agents<0/>für echte Aufgaben."
+
+#: src/pages/Onboarding.tsx
+msgid "What should your first bot handle?"
+msgstr "Was soll dein erster Bot übernehmen?"
+
+#: src/pages/Onboarding.tsx
+msgid "Inbox triage"
+msgstr "Posteingang sichten"
+
+#: src/pages/Onboarding.tsx
+msgid "Outbound research"
+msgstr "Outbound-Recherche"
+
+#: src/pages/Onboarding.tsx
+msgid "Recruiting review"
+msgstr "Bewerbungen sichten"
+
+#: src/pages/Onboarding.tsx
+msgid "Weekly report"
+msgstr "Wochenbericht"
+
+#: src/pages/Onboarding.tsx
+msgid "Sorts incoming email and drafts the replies you owe."
+msgstr "Sortiert eingehende E-Mails und entwirft die ausstehenden Antworten."
+
+#: src/pages/Onboarding.tsx
+msgid "Researches accounts and writes the outreach you send."
+msgstr "Recherchiert Konten und schreibt die Ansprache, die du versendest."
+
+#: src/pages/Onboarding.tsx
+msgid "Reads every applicant and flags the ones worth a call."
+msgstr "Liest jede Bewerbung und markiert die, die ein Gespräch wert sind."
+
+#: src/pages/Onboarding.tsx
+msgid "Pulls the numbers and writes your Monday summary."
+msgstr "Zieht die Zahlen und schreibt deine Zusammenfassung für Montag."

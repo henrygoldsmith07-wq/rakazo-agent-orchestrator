@@ -3168,3 +3168,39 @@ msgstr "若让 Bot 在 {hostLabel} 上运行，它们会使用你的账户权限
 #: src/pages/Welcome.tsx:21
 msgid "Your team of always-on agents<0/>that you can give real work to."
 msgstr "你的一支随时在线的 Agent 团队<0/>可以交给它们真正的工作。"
+
+#: src/pages/Onboarding.tsx
+msgid "What should your first bot handle?"
+msgstr "你的第一个机器人负责什么？"
+
+#: src/pages/Onboarding.tsx
+msgid "Inbox triage"
+msgstr "收件箱分拣"
+
+#: src/pages/Onboarding.tsx
+msgid "Outbound research"
+msgstr "客户调研"
+
+#: src/pages/Onboarding.tsx
+msgid "Recruiting review"
+msgstr "招聘筛选"
+
+#: src/pages/Onboarding.tsx
+msgid "Weekly report"
+msgstr "每周报告"
+
+#: src/pages/Onboarding.tsx
+msgid "Sorts incoming email and drafts the replies you owe."
+msgstr "分拣收件箱，并起草你该回复的邮件。"
+
+#: src/pages/Onboarding.tsx
+msgid "Researches accounts and writes the outreach you send."
+msgstr "调研客户账户，并写出你要发送的开发信。"
+
+#: src/pages/Onboarding.tsx
+msgid "Reads every applicant and flags the ones worth a call."
+msgstr "阅读每份申请，标记出值得面试的人。"
+
+#: src/pages/Onboarding.tsx
+msgid "Pulls the numbers and writes your Monday summary."
+msgstr "汇总数据，写出周一总结。"

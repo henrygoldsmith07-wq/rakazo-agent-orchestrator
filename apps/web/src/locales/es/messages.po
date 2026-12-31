@@ -3168,3 +3168,39 @@ msgstr "Tu sistema operativo no pedirá permisos extra si dejas que los bots se 
 #: src/pages/Welcome.tsx:21
 msgid "Your team of always-on agents<0/>that you can give real work to."
 msgstr "Tu equipo de agentes siempre activos<0/>a los que puedes dar trabajo real."
+
+#: src/pages/Onboarding.tsx
+msgid "What should your first bot handle?"
+msgstr "¿De qué se encargará tu primer bot?"
+
+#: src/pages/Onboarding.tsx
+msgid "Inbox triage"
+msgstr "Triaje del correo"
+
+#: src/pages/Onboarding.tsx
+msgid "Outbound research"
+msgstr "Investigación de clientes"
+
+#: src/pages/Onboarding.tsx
+msgid "Recruiting review"
+msgstr "Revisión de candidaturas"
+
+#: src/pages/Onboarding.tsx
+msgid "Weekly report"
+msgstr "Informe semanal"
+
+#: src/pages/Onboarding.tsx
+msgid "Sorts incoming email and drafts the replies you owe."
+msgstr "Clasifica el correo entrante y redacta las respuestas que debes."
+
+#: src/pages/Onboarding.tsx
+msgid "Researches accounts and writes the outreach you send."
+msgstr "Investiga cuentas y redacta el contacto que envías."
+
+#: src/pages/Onboarding.tsx
+msgid "Reads every applicant and flags the ones worth a call."
+msgstr "Lee cada candidatura y marca las que merecen una llamada."
+
+#: src/pages/Onboarding.tsx
+msgid "Pulls the numbers and writes your Monday summary."
+msgstr "Reúne las cifras y escribe tu resumen del lunes."

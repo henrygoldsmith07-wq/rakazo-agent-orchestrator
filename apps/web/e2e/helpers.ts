@@ -24,12 +24,27 @@ export async function rpc<T>(page: Page, procedure: string, body: unknown): Prom
   return parsed.json as T;
 }
 
+export async function chooseOnboardingGoal(page: Page, testInfo?: TestInfo) {
+  const heading = page.getByRole("heading", { name: "What should your first bot handle?" });
+  if (!(await heading.isVisible().catch(() => false))) return;
+  if (testInfo) await captureScreenshot(page, testInfo, "01b-what-should-your-bot-do");
+  await page.getByRole("button", { name: /Inbox triage/ }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+}
+
 export async function completeOnboarding(page: Page, testInfo?: TestInfo) {
   await page.waitForURL(/\/(onboarding|app)/, { timeout: 20_000 });
-  const heading = page.getByRole("heading", { name: /Connect a model|Create your first bot/ });
+  const heading = page.getByRole("heading", {
+    name: /What should your first bot handle\?|Connect a model|Create your first bot/,
+  });
   const chief = page.getByText("Chief").first();
   await heading.or(chief).waitFor({ timeout: 20_000 });
   if ((await chief.isVisible().catch(() => false)) && page.url().includes("/app")) return;
+  await chooseOnboardingGoal(page, testInfo);
+  await page
+    .getByRole("heading", { name: /Connect a model|Create your first bot/ })
+    .or(chief)
+    .waitFor({ timeout: 20_000 });
   if (
     await page
       .getByRole("heading", { name: "Connect a model" })
