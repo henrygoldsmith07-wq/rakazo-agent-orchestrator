@@ -1693,8 +1693,9 @@ export function ShellPage() {
       : null;
   const currentRuns = activeThreadRuns(activeSnapshot);
   const answerableAskMessageId = latestAnswerableAskMessageId(activeSnapshot);
-  const workingRuns = currentRuns.filter((run) =>
-    ["running", "queued", "leased"].includes(run.status),
+  const workingRuns = useMemo(
+    () => currentRuns.filter((run) => ["running", "queued", "leased"].includes(run.status)),
+    [currentRuns],
   );
   const transcriptRunning = workingRuns.length > 0;
   const composerRunning = currentRuns.some((run) => isActive(run.status));
@@ -1721,15 +1722,19 @@ export function ShellPage() {
     },
     [bots, transcriptMembers],
   );
-  const workingBots: GroupAvatarMember[] = workingRuns.map((run) => {
-    const bot = resolveTranscriptBot(run.botId);
-    return {
-      botId: run.botId,
-      color: bot?.color ?? FALLBACK_BOT_COLOR,
-      name: bot?.name,
-      status: run.status,
-    };
-  });
+  const workingBots = useMemo<GroupAvatarMember[]>(
+    () =>
+      workingRuns.map((run) => {
+        const bot = resolveTranscriptBot(run.botId);
+        return {
+          botId: run.botId,
+          color: bot?.color ?? FALLBACK_BOT_COLOR,
+          name: bot?.name,
+          status: run.status,
+        };
+      }),
+    [workingRuns, resolveTranscriptBot],
+  );
   const resolveTranscriptMemberName = useCallback(
     (botId: string | undefined) => memberName(transcriptMembers, botId),
     [transcriptMembers],
@@ -2235,6 +2240,16 @@ export function ShellPage() {
     const id = message.botId ?? activeBotId.current;
     if (text && id) void speaker.speak(text, { botId: id, messageId: message.id });
   }, []);
+
+  // Stable identity for memo(Transcript): inline props here would re-render the
+  // whole transcript on every unrelated Shell state change.
+  const openPeerMessages = useCallback((peer: { peerBotId: string; peerBotName: string }) => {
+    setPeerConversation(peer);
+  }, []);
+  const retryThreadLoad = useCallback(() => {
+    setThreadLoadError(false);
+    void refreshActiveThread();
+  }, [refreshActiveThread]);
 
   async function createGroup(input: { name: string; botIds: string[] }) {
     const group = await rpc.groups.create(input);
@@ -3214,9 +3229,7 @@ export function ShellPage() {
           onReply={setReplyTarget}
           onReact={reactToMessage}
           onJumpToMessage={jumpToReplyMessage}
-          onOpenPeerMessages={(peer) => {
-            setPeerConversation(peer);
-          }}
+          onOpenPeerMessages={openPeerMessages}
           memberName={resolveTranscriptMemberName}
           peerBot={resolveTranscriptBot}
           onRefresh={refreshActiveThread}
@@ -3227,10 +3240,7 @@ export function ShellPage() {
           onSpeak={speakMessage}
           loading={!shellReady && transcriptMessages.length === 0}
           loadError={threadLoadError && transcriptMessages.length === 0}
-          onRetry={() => {
-            setThreadLoadError(false);
-            void refreshActiveThread();
-          }}
+          onRetry={retryThreadLoad}
         />
         {recordingSkill ? (
           <div className="px-6 pb-2 text-center text-[13px] text-destructive">
@@ -4396,7 +4406,7 @@ const Transcript = memo(function Transcript({
                   onAddRoutine={onAddRoutine}
                   voiceReady={voiceReady}
                   speaking={speakingMessageId === message.id}
-                  onSpeak={() => onSpeak(message)}
+                  onSpeak={onSpeak}
                 />
               </ErrorBoundary>
               {!peerReceipt && message.thumbsUp ? (
@@ -5318,7 +5328,7 @@ const MessageView = memo(function MessageView({
   onAddRoutine: (name: string, prompt: string) => void;
   voiceReady: boolean;
   speaking: boolean;
-  onSpeak: () => void;
+  onSpeak: (message: ThreadMessage) => void;
 }) {
   const { t } = useLingui();
   const isNarration =
@@ -5375,7 +5385,7 @@ const MessageView = memo(function MessageView({
               <button
                 type="button"
                 aria-label={speaking ? t`Stop speaking` : t`Speak this reply`}
-                onClick={onSpeak}
+                onClick={() => onSpeak(message)}
                 className="text-[12px] text-muted-foreground hover:text-foreground"
               >
                 {speaking ? <Trans>Stop</Trans> : <Trans>Speak</Trans>}
@@ -5622,7 +5632,7 @@ const MessageView = memo(function MessageView({
                   <button
                     type="button"
                     aria-label={speaking ? t`Stop speaking` : t`Speak this reply`}
-                    onClick={onSpeak}
+                    onClick={() => onSpeak(message)}
                     className="mt-2 text-[12px] text-muted-foreground hover:text-foreground"
                   >
                     {speaking ? <Trans>Stop</Trans> : <Trans>Speak</Trans>}

@@ -3,13 +3,12 @@ import * as z from "zod";
 export const Id = z.string().min(1);
 export const IsoDate = z.string().datetime({ offset: true });
 
-export const ActorSchema = z.object({
-  userId: Id,
-  spaceId: Id,
-  email: z.string().email(),
-  isDeploymentOwner: z.boolean(),
-});
-export type Actor = z.infer<typeof ActorSchema>;
+export type Actor = {
+  userId: string;
+  spaceId: string;
+  email: string;
+  isDeploymentOwner: boolean;
+};
 
 export const BOT_COLORS = [
   "#3EC5A8",
@@ -32,9 +31,6 @@ export const RunStatus = z.enum([
   "cancelled",
 ]);
 export type RunStatus = z.infer<typeof RunStatus>;
-
-export const EffectStatus = z.enum(["intended", "completed", "failed", "ambiguous", "reconciled"]);
-export type EffectStatus = z.infer<typeof EffectStatus>;
 
 export const MemoryScope = z.enum(["bot", "user"]);
 export type MemoryScope = z.infer<typeof MemoryScope>;

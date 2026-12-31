@@ -98,9 +98,16 @@ const structuredMentionTarget = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("connector"), id: Id }),
 ]);
 
+/**
+ * Same per-message ceiling as voice.prepare (z.string().max(20000)): a single
+ * chat send must not be able to push a multi-megabyte prompt into every run it
+ * wakes. Attachments are bounded separately by ATTACHMENT_MAX_BASE64_LENGTH.
+ */
+export const THREAD_MESSAGE_TEXT_MAX_LENGTH = 20_000;
+
 const threadSendInput = threadTarget
   .safeExtend({
-    text: z.string().optional(),
+    text: z.string().max(THREAD_MESSAGE_TEXT_MAX_LENGTH).optional(),
     artifactIds: z.array(Id).max(ATTACHMENT_MAX_COUNT).optional(),
     /** Bare bot ids (legacy) or typed mention chips from the composer. */
     mentions: z
@@ -279,7 +286,9 @@ export const appContract = {
       .output(z.object({ ok: z.literal(true) })),
     stop: oc.input(threadTarget).output(z.object({ ok: z.literal(true) })),
     followUp: oc
-      .input(threadTarget.safeExtend({ text: z.string().min(1) }))
+      .input(
+        threadTarget.safeExtend({ text: z.string().min(1).max(THREAD_MESSAGE_TEXT_MAX_LENGTH) }),
+      )
       .output(z.object({ ok: z.literal(true) })),
     clear: oc.input(threadTarget).output(z.object({ ok: z.literal(true) })),
     answer: oc
@@ -287,7 +296,7 @@ export const appContract = {
         threadTarget.safeExtend({
           runId: Id,
           messageId: Id,
-          answer: z.string().min(1),
+          answer: z.string().min(1).max(THREAD_MESSAGE_TEXT_MAX_LENGTH),
         }),
       )
       .output(z.object({ ok: z.literal(true) })),

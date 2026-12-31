@@ -68,6 +68,29 @@ describe("resolveScheduleTiming", () => {
     });
   });
 
+  it("rejects interval steps wider than the cron field", () => {
+    // `*/1440 * * * *` matches only minute 0, so it would fire every hour
+    // instead of every 1440 minutes — refuse rather than mis-schedule.
+    expect(resolveScheduleTiming({ every: 60, unit: "minutes" })).toEqual({
+      ok: false,
+      error: "every must be at most 59 minutes.",
+    });
+    expect(resolveScheduleTiming({ every: 24, unit: "hours" })).toEqual({
+      ok: false,
+      error: "every must be at most 23 hours.",
+    });
+    expect(resolveScheduleTiming({ every: 32, unit: "days" })).toEqual({
+      ok: false,
+      error: "every must be at most 31 days.",
+    });
+  });
+
+  it("accepts interval steps inside the cron field range", () => {
+    expect(resolveScheduleTiming({ every: 59, unit: "minutes" }).ok).toBe(true);
+    expect(resolveScheduleTiming({ every: 23, unit: "hours" }).ok).toBe(true);
+    expect(resolveScheduleTiming({ every: 31, unit: "days" }).ok).toBe(true);
+  });
+
   it("rejects malformed cron expressions", () => {
     expect(resolveScheduleTiming({ cron: "*/5 *" })).toEqual({
       ok: false,

@@ -747,6 +747,27 @@ describe("mobile thread subscription", () => {
     );
   });
 
+  it("flushes a valid SSE event when the server closes without a blank line", async () => {
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(
+          new TextEncoder().encode(
+            'data: {"json":{"type":"thread.message.created","seq":6,"payload":{"messageId":"m2"}}}',
+          ),
+        );
+        controller.close();
+      },
+    });
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(stream, { status: 200 })));
+    const onEvent = vi.fn();
+
+    await subscribeThread({ botId: "bot-1" }, 5, onEvent, new AbortController().signal);
+
+    expect(onEvent).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "thread.message.created", seq: 6 }),
+    );
+  });
+
   it("rejects responses that are unsuccessful or have no stream body", async () => {
     vi.stubGlobal(
       "fetch",

@@ -20,7 +20,13 @@ export function snippetAroundMatch(text: string, query: string, maxLen = 120): s
   const lower = text.toLowerCase();
   const index = lower.indexOf(q);
   if (index < 0) return text.slice(0, maxLen);
-  const start = Math.max(0, index - 40);
+  // The window is meant to lead the match with ~40 characters of context, but the
+  // match must stay inside it: anchoring at `index - 40` could end before the match
+  // (small maxLen, or the match near the end of a bounded field), cutting the needle
+  // out of its own snippet. Clamp so [start, start + maxLen) always covers the match,
+  // preferring the leading context when there is room.
+  const matchEnd = index + q.length;
+  const start = Math.min(Math.max(index - 40, Math.max(0, matchEnd - maxLen)), index);
   const end = Math.min(text.length, start + maxLen);
   const prefix = start > 0 ? "…" : "";
   const suffix = end < text.length ? "…" : "";
