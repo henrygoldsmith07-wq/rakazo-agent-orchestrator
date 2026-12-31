@@ -514,12 +514,12 @@ export function ArtifactImage({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="max-w-[240px] overflow-hidden rounded-[20px]"
+          className="h-48 w-60 max-w-full overflow-hidden rounded-[20px]"
         >
-          <img src={src} alt={name} className="max-h-48 w-full object-cover" />
+          <img src={src} alt={name} className="h-full w-full object-cover" />
         </button>
       ) : (
-        <div className="rounded-[20px] border border-border bg-muted px-4 py-3 text-[14px] text-muted-foreground">
+        <div className="flex h-48 w-60 max-w-full items-center justify-center rounded-[20px] border border-border bg-muted px-4 text-center text-[14px] text-muted-foreground">
           {name}
         </div>
       )}

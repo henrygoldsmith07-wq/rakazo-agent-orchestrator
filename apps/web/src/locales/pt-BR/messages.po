@@ -355,6 +355,10 @@ msgstr "Aprovar"
 msgid "Approve this server to let your agent use its tools."
 msgstr "Aprove este servidor para permitir que seu agente use suas ferramentas."
 
+#: src/pages/MessagingSettingsOverlay.tsx:29
+msgid "Approved"
+msgstr ""
+
 #: src/pages/BotContextMenu.tsx:136
 msgid "Archive"
 msgstr "Arquivar"
@@ -568,6 +572,10 @@ msgstr ""
 #: src/pages/shell/message-cards.tsx:228
 msgid "Chart failed to render: {error}"
 msgstr "Falha na renderização do gráfico: {error}"
+
+#: src/pages/SpaceSearch.tsx:8
+msgid "Chat"
+msgstr ""
 
 #: src/pages/MessagingSettingsOverlay.tsx:106
 msgid "Chat apps"
@@ -1236,6 +1244,10 @@ msgstr "dias"
 msgid "Decline"
 msgstr ""
 
+#: src/pages/MessagingSettingsOverlay.tsx:31
+msgid "Declined"
+msgstr ""
+
 #: src/pages/shell/bot-panel.tsx:369
 msgid "Default (medium)"
 msgstr "Padrão (médio)"
@@ -1479,6 +1491,10 @@ msgstr "Falhou."
 msgid "Failure handling"
 msgstr "Tratamento de falhas"
 
+#: src/pages/SpaceSearch.tsx:12
+msgid "File"
+msgstr ""
+
 #: src/pages/ModelSettingsOverlay.tsx:444
 #: src/pages/Onboarding.tsx:372
 msgid "Find models"
@@ -1699,6 +1715,10 @@ msgstr "Claro"
 
 #: src/pages/RoutineEditor.tsx:59
 msgid "Linear issue"
+msgstr ""
+
+#: src/pages/SpaceSearch.tsx:14
+msgid "Link"
 msgstr ""
 
 #: src/pages/MessagingSettingsOverlay.tsx:169
@@ -2247,6 +2267,10 @@ msgstr "Cole sua chave API"
 msgid "Paused"
 msgstr ""
 
+#: src/pages/MessagingSettingsOverlay.tsx:27
+msgid "Pending"
+msgstr ""
+
 #: src/pages/ModelSettingsOverlay.tsx:528
 #: src/pages/VoiceSettingsOverlay.tsx:240
 msgid "Personal credential"
@@ -2467,6 +2491,10 @@ msgstr "Retorno a Rakazo"
 
 #: src/pages/MessagingSettingsOverlay.tsx:318
 msgid "Revoke"
+msgstr ""
+
+#: src/pages/MessagingSettingsOverlay.tsx:33
+msgid "Revoked"
 msgstr ""
 
 #: src/pages/AccountSettingsOverlay.tsx:188

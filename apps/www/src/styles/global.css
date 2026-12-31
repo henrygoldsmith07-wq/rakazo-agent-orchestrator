@@ -445,13 +445,6 @@ button {
   max-width: 660px;
 }
 
-.eyebrow {
-  margin-bottom: 12px;
-  color: var(--blue);
-  font-size: 13px;
-  font-weight: 600;
-}
-
 .section-heading {
   font-size: clamp(2.25rem, 5vw, 42px);
   line-height: 1.1;

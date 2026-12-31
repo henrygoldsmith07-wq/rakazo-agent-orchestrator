@@ -3,7 +3,6 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type { Bot, BotMcpServer, McpServer, McpTransport } from "@rakazo/contracts";
 import { deriveMcpSlug } from "@rakazo/core";
 import {
-  Badge,
   Button,
   Card,
   CardContent,
@@ -431,11 +430,11 @@ export function McpServersOverlay({ onClose }: { onClose: () => void }) {
                   return (
                     <Card key={server.id} size="sm">
                       <CardContent>
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-3">
                           <span className="font-medium text-foreground">{server.name}</span>
-                          <Badge variant="secondary" className="uppercase">
+                          <span className="shrink-0 text-[12px] text-muted-foreground">
                             {server.transport.replace("_", " ")}
-                          </Badge>
+                          </span>
                         </div>
                         <p className="mt-1 text-xs text-muted-foreground">
                           {server.endpoint ?? server.command ?? server.slug}

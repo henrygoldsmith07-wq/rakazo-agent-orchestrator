@@ -135,7 +135,6 @@ export function ScratchpadSection({ botId }: { botId: string }) {
                 </div>
               ) : null}
             </div>
-            <span className="shrink-0 text-[12px] text-muted-foreground/80">{item.status}</span>
             {item.status === "open" ? (
               <Button
                 variant="ghost"

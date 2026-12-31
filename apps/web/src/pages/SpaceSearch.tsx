@@ -1,5 +1,23 @@
+import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type { SearchHit } from "@rakazo/contracts";
+
+function hitKindLabel(kind: SearchHit["kind"]) {
+  switch (kind) {
+    case "conversation":
+      return t`Chat`;
+    case "message":
+      return t`Message`;
+    case "file":
+      return t`File`;
+    case "link":
+      return t`Link`;
+    case "routine":
+      return t`Routine`;
+    default:
+      return kind;
+  }
+}
 
 export function SpaceSearchResults({
   hits,
@@ -38,7 +56,7 @@ export function SpaceSearchResults({
               {hit.title}
             </span>
             <span className="shrink-0 text-[12px] uppercase tracking-wide text-muted-foreground/80">
-              {hit.kind}
+              {hitKindLabel(hit.kind)}
             </span>
           </div>
           <div className="mt-0.5 truncate text-[13px] text-muted-foreground" dir="auto">

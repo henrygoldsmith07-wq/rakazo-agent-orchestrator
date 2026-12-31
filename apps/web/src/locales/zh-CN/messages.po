@@ -355,6 +355,10 @@ msgstr "批准"
 msgid "Approve this server to let your agent use its tools."
 msgstr "批准此服务器后，Agent 才能使用它的工具。"
 
+#: src/pages/MessagingSettingsOverlay.tsx:29
+msgid "Approved"
+msgstr ""
+
 #: src/pages/BotContextMenu.tsx:136
 msgid "Archive"
 msgstr "归档"
@@ -568,6 +572,10 @@ msgstr "频道"
 #: src/pages/shell/message-cards.tsx:228
 msgid "Chart failed to render: {error}"
 msgstr "图表渲染失败：{error}"
+
+#: src/pages/SpaceSearch.tsx:8
+msgid "Chat"
+msgstr ""
 
 #: src/pages/MessagingSettingsOverlay.tsx:106
 msgid "Chat apps"
@@ -1236,6 +1244,10 @@ msgstr "天"
 msgid "Decline"
 msgstr "拒绝"
 
+#: src/pages/MessagingSettingsOverlay.tsx:31
+msgid "Declined"
+msgstr ""
+
 #: src/pages/shell/bot-panel.tsx:369
 msgid "Default (medium)"
 msgstr "默认（中）"
@@ -1479,6 +1491,10 @@ msgstr "失败。"
 msgid "Failure handling"
 msgstr "失败处理"
 
+#: src/pages/SpaceSearch.tsx:12
+msgid "File"
+msgstr ""
+
 #: src/pages/ModelSettingsOverlay.tsx:444
 #: src/pages/Onboarding.tsx:372
 msgid "Find models"
@@ -1700,6 +1716,10 @@ msgstr "浅色"
 #: src/pages/RoutineEditor.tsx:59
 msgid "Linear issue"
 msgstr "Linear 工单"
+
+#: src/pages/SpaceSearch.tsx:14
+msgid "Link"
+msgstr ""
 
 #: src/pages/MessagingSettingsOverlay.tsx:169
 msgid "Link a chat app"
@@ -2247,6 +2267,10 @@ msgstr "粘贴你的 API 密钥"
 msgid "Paused"
 msgstr "已暂停"
 
+#: src/pages/MessagingSettingsOverlay.tsx:27
+msgid "Pending"
+msgstr ""
+
 #: src/pages/ModelSettingsOverlay.tsx:528
 #: src/pages/VoiceSettingsOverlay.tsx:240
 msgid "Personal credential"
@@ -2468,6 +2492,10 @@ msgstr "返回 Rakazo"
 #: src/pages/MessagingSettingsOverlay.tsx:318
 msgid "Revoke"
 msgstr "撤销"
+
+#: src/pages/MessagingSettingsOverlay.tsx:33
+msgid "Revoked"
+msgstr ""
 
 #: src/pages/AccountSettingsOverlay.tsx:188
 msgid "Robot"
